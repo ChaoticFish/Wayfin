@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wayfin Demo</title>
+<!--
+  Wayfin live demo, Chaotic Fish Design. Not installed by Joomla.
+  Paths assume this file sits in demo/ next to the package's media/ folder,
+  e.g. /files/demos/wayfin/demo/wayfin-demo.html with /files/demos/wayfin/media/.
+  Settings come from the URL (?species=goat&theme=ink ...), set by the "Tune the tank" drawer.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Caveat:wght@700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../media/css/wayfin.min.css">
+<style>
+:root {
+  --cf-orange: #f77605;
+  --cf-orange-text: #b04a00;
+  --cf-purple: #721a82;
+  --cf-cream: #f8f0ea;
+  --cf-ink: #1f1f1c;
+  --cf-ink-soft: #2c2c2a;
+  --font-ui: 'Atkinson Hyperlegible', system-ui, sans-serif;
+  --font-brush: 'Caveat', cursive;
+  --font-mono: 'Space Mono', ui-monospace, monospace;
+  --demo-header: 4.5rem;
+}
+*{box-sizing:border-box;}
+body{background:#fff;color:var(--cf-ink);font-family:var(--font-ui);font-size:1.0625rem;line-height:1.65;margin:0;}
+a{color:var(--cf-orange-text);}
+a:hover,a:focus-visible,a:active{color:var(--cf-purple);}
+code{background:var(--cf-cream);border-radius:3px;font-family:var(--font-mono);font-size:1rem;padding:0 .3em;}
+.demo-header{align-items:center;background:var(--cf-ink);color:var(--cf-cream);display:flex;gap:1rem;height:var(--demo-header);justify-content:space-between;padding:0 1.5rem;position:sticky;top:0;z-index:50;}
+.demo-header__brand{color:var(--cf-orange);font-family:var(--font-brush);font-size:2rem;line-height:1;text-decoration:none;}
+.demo-header__brand:hover,.demo-header__brand:focus-visible,.demo-header__brand:active{color:var(--cf-cream);}
+.demo-header__tag{font-family:var(--font-mono);font-size:1rem;opacity:.8;}
+.demo-hero{background:var(--cf-cream);padding:3.5rem 1.5rem 3rem;text-align:center;}
+.demo-hero h1{font-size:clamp(2.25rem,6vw,3.5rem);line-height:1.05;margin:0 0 1rem;}
+.demo-hero h1 span{color:var(--cf-orange-text);font-family:var(--font-brush);font-size:1.2em;}
+.demo-hero p{margin:0 auto;max-width:38rem;}
+.demo-hero .demo-eyebrow{color:var(--cf-orange-text);font-family:var(--font-mono);font-weight:700;letter-spacing:.06em;margin-bottom:.75rem;text-transform:uppercase;}
+.demo-layout{display:flex;gap:3rem;margin:0 auto;max-width:74rem;padding:2rem 1.5rem 8rem;}
+.demo-layout.is-left{flex-direction:row-reverse;}
+.demo-layout main{flex:1;min-width:0;}
+.demo-layout aside{flex:0 0 17rem;}
+.demo-layout.is-lateral aside{flex-basis:3rem;}
+.demo-layout.is-fixed aside{flex:0 0 0;}
+.demo-layout.is-fixed.is-right{padding-right:19rem;}
+.demo-layout.is-fixed.is-left{padding-left:19rem;}
+.demo-layout.is-fixed.is-lateral.is-right{padding-right:5rem;}
+.demo-layout.is-fixed.is-lateral.is-left{padding-left:5rem;}
+main h2{border-top:2px solid var(--cf-ink);font-size:1.75rem;line-height:1.2;margin:3rem 0 1rem;padding-top:1rem;}
+main h3{font-size:1.3rem;margin:2rem 0 .5rem;}
+main section:first-of-type h2{margin-top:0;}
+.demo-note{background:var(--cf-cream);border-left:4px solid var(--cf-orange);margin:1.5rem 0;padding:.9rem 1.1rem;}
+.demo-note p{margin:0;}
+.demo-tank{align-items:center;background:linear-gradient(180deg,#d9ecf7,#a9d3ea);border-radius:10px;color:var(--cf-ink);display:flex;flex-direction:column;gap:.5rem;justify-content:center;margin:2rem 0;min-height:14rem;padding:2rem;position:relative;text-align:center;}
+.demo-tank strong{font-family:var(--font-brush);font-size:2rem;}
+.demo-ignored{border:2px dashed rgb(31 31 28/.3);border-radius:8px;margin:1.5rem 0;padding:1rem 1.25rem;}
+.demo-ignored h3{margin-top:.25rem;}
+.demo-specs{border-collapse:collapse;margin:1rem 0;width:100%;}
+.demo-specs th,.demo-specs td{border-top:1px solid rgb(31 31 28/.15);padding:.55rem .5rem;text-align:left;vertical-align:top;}
+.demo-specs th{font-family:var(--font-mono);font-size:1rem;white-space:nowrap;}
+.demo-footer{background:var(--cf-ink);color:var(--cf-cream);padding:2.5rem 1.5rem 7rem;text-align:center;}
+.demo-footer a{color:var(--cf-orange);}
+
+/*=== Tune the tank drawer ===*/
+.tank-btn{align-items:center;background:var(--cf-ink);border:0;border-radius:999px;bottom:1.25rem;box-shadow:0 .4rem 1.2rem rgb(31 31 28/.25);color:var(--cf-cream);cursor:pointer;display:flex;font:inherit;font-weight:700;gap:.5rem;left:1.25rem;padding:.65rem 1.2rem;position:fixed;z-index:60;}
+.tank-btn:hover,.tank-btn:focus-visible,.tank-btn:active{background:var(--cf-purple);}
+.tank-btn:focus-visible{outline:3px solid var(--cf-orange);outline-offset:3px;}
+.tank-btn svg{height:1.2rem;width:1.2rem;}
+.tank{background:#fff;border-radius:12px;bottom:5rem;box-shadow:0 1rem 3rem rgb(31 31 28/.3);left:1.25rem;max-height:calc(100vh - 7rem);overflow:auto;padding:1.25rem 1.25rem 1rem;position:fixed;width:min(26rem,calc(100vw - 2.5rem));z-index:60;}
+.tank[hidden]{display:none;}
+.tank h2{font-family:var(--font-brush);font-size:2rem;line-height:1;margin:0 0 .25rem;}
+.tank > p{margin:0 0 1rem;}
+.tank fieldset{border:0;border-top:1px solid rgb(31 31 28/.15);margin:0;padding:.75rem 0 .5rem;}
+.tank legend{color:var(--cf-orange-text);font-family:var(--font-mono);font-weight:700;letter-spacing:.04em;padding:0 .4rem 0 0;text-transform:uppercase;}
+.tank-grid{display:grid;gap:.6rem .9rem;grid-template-columns:1fr 1fr;}
+.tank label{display:flex;flex-direction:column;font-weight:700;gap:.2rem;}
+.tank select,.tank input[type="color"]{background:var(--cf-cream);border:2px solid var(--cf-ink);border-radius:6px;color:var(--cf-ink);font:inherit;font-weight:400;min-height:2.5rem;padding:.25rem .4rem;width:100%;}
+.tank .tank-check{align-items:center;flex-direction:row;font-weight:400;gap:.5rem;}
+.tank .tank-check input{accent-color:var(--cf-orange);height:1.15rem;width:1.15rem;}
+.tank-presets{display:flex;flex-wrap:wrap;gap:.5rem;margin:.25rem 0 .5rem;}
+.tank-presets button,.tank-actions button{background:var(--cf-cream);border:2px solid var(--cf-ink);border-radius:999px;color:var(--cf-ink);cursor:pointer;font:inherit;font-weight:700;padding:.25rem .85rem;}
+.tank-presets button:hover,.tank-presets button:focus-visible,.tank-presets button:active,.tank-actions button:hover,.tank-actions button:focus-visible,.tank-actions button:active{background:var(--cf-ink);color:var(--cf-cream);}
+.tank-actions{border-top:1px solid rgb(31 31 28/.15);display:flex;flex-wrap:wrap;gap:.5rem;justify-content:space-between;margin-top:.5rem;padding-top:.9rem;}
+.tank-actions .tank-apply{background:var(--cf-orange);}
+.tank button:focus-visible,.tank-log:focus-visible{outline:3px solid var(--cf-orange);outline-offset:2px;}
+.tank-log{background:var(--cf-ink);border-radius:8px;color:var(--cf-cream);font-family:var(--font-mono);font-size:1rem;list-style:none;margin:.5rem 0 0;max-height:9.5rem;min-height:2.5rem;overflow:auto;padding:.5rem .75rem;}
+.tank-log li{border-bottom:1px solid rgb(248 240 234/.12);padding:.15rem 0;}
+.tank-log li:last-child{border-bottom:0;}
+.tank-log b{color:var(--cf-orange);}
+
+@media (max-width: 991.98px) {
+  .demo-layout,.demo-layout.is-left{display:block;}
+  .demo-layout main{padding-top:3rem;}
+  .demo-layout.is-fixed.is-right,.demo-layout.is-fixed.is-left,.demo-layout.is-fixed.is-lateral.is-right,.demo-layout.is-fixed.is-lateral.is-left{padding-left:1.5rem;padding-right:1.5rem;}
+  .demo-header__tag{display:none;}
+}
+
+@media (max-width: 575.98px) {
+  .tank-grid{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+<header class="demo-header">
+  <a class="demo-header__brand" href="https://chaoticfishdesign.com">Chaotic Fish Design</a>
+  <span class="demo-header__tag">Wayfin · live demo</span>
+</header>
+
+<section class="demo-hero" aria-labelledby="demo-title">
+  <p class="demo-eyebrow wayfin-ignore">Joomla module · Live demo</p>
+  <h1 class="wayfin-ignore" id="demo-title">Wayfin: a menu that <span>swims</span> with you</h1>
+  <p>Scroll and watch the menu keep up. Click anything in it, press <code>[</code> and <code>]</code>, or open <strong>Tune the tank</strong> (bottom left) to change the swimmer, the theme or the whole style, live.</p>
+</section>
+
+<div class="demo-layout" id="demo-layout">
+<main class="com-content-article__body">
+
+  <section id="getting_started">
+    <h2 id="what_it_does">What it does</h2>
+    <p>Wayfin reads a page's headings and builds this menu by itself. Nobody typed it. Headings that already have an ID use it for their menu text (underscores turn into spaces, words get capitals); headings without one get an ID added and keep their own wording.</p>
+    <p>The highlighted item is the section you're in. The orange line down the rail fills like a water level as you read, and the underline under the current item shows how far through that section you are.</p>
+    <h3>Headings without IDs</h3>
+    <p>This heading had no ID, so Wayfin added <code>headings_without_ids</code> and kept its words as written. Hover it and a small hook appears: click it to copy a link straight to this spot.</p>
+    <p>Goats can and will eat a hat while you are still wearing it. That has nothing to do with menus, but this section needed a second paragraph so there's something to read.</p>
+    <h3 id="separators_and_groups">This heading's text is ignored</h3>
+    <p>This one had an ID, <code>separators_and_groups</code>, so the menu shows that instead. Because this <code>&lt;section&gt;</code> holds three headings and has an ID of its own, the menu groups them under a separator: <em>Getting Started</em>.</p>
+    <p>With <em>Fold Groups</em> on, only the group you're reading stays open. Everything else folds up to its separator, which still links straight to the group's first heading.</p>
+  </section>
+
+  <section>
+    <h2>The swimmer</h2>
+    <p>This section has no ID, so its first heading became the separator itself. That's the swimmer's whole job: ride the rail at your reading position, turn to face the way you're scrolling, and wag a little faster while it moves.</p>
+    <h3>Pick a species</h3>
+    <p>Fish, clownfish, pufferfish, shark, Hawke the goat, Tancho the horse, or your own image. Sea creatures swim along the rail; the land animals stay upright, face the way you're going and hop. Open <strong>Tune the tank</strong> to try them.</p>
+    <p>Bubbles trail the swimmers. The goat and horse kick up dust instead, which is only fair.</p>
+    <h3>The school</h3>
+    <p>Spend a little time in a section and scroll past it, and it earns a read marker: a check in the menu and a filled dot on the rail. Every section read also adds a tiny follower to the swimmer's school, so long reads end with a crowd.</p>
+    <p>Quick jumps through the menu don't count. A section has to be scrolled past and actually spent time in, about a third of its reading time.</p>
+    <h3>The finish</h3>
+    <p>Reach the very bottom of the page and the swimmer celebrates. The fish does a flip, the pufferfish puffs up (spikes and all), and the land animals do a happy hop. The timer under the menu tells you how far there is to go.</p>
+  </section>
+
+  <section>
+    <h2 id="sonar">Sonar</h2>
+    <p>Click any menu item or use the keys and you'll see rings pulse out from the heading you land on, so your eye knows exactly where to look. With <em>Ping Sound</em> on, you'll hear a soft sonar blip too. Browsers only allow that after a click or keypress, so it never plays by itself.</p>
+    <p>Visitors who ask their device for reduced motion get a single soft glow instead of rings, instant jumps, and a swimmer who holds still.</p>
+  </section>
+
+  <figure class="demo-tank" id="the_tank" data-wayfin-heed="The fish tank" data-wayfin-ignore>
+    <strong>The fish tank</strong>
+    <span>This box isn't a heading, but it's in the menu as <em>The fish tank</em>. That's <code>data-wayfin-heed</code>: point it at a module's wrapper (a demo, a form, a gallery) and Wayfin will link to it.</span>
+    <h3>Ignored inside</h3>
+    <span>This heading sits inside the heeded box, which is also marked <code>data-wayfin-ignore</code>, so the box gets one menu item and its insides stay out of the menu.</span>
+  </figure>
+
+  <h2 id="faq" data-wayfin-label="FAQ &amp; Odd Bits">Questions people actually ask</h2>
+  <p>This heading uses <code>data-wayfin-label</code> to override both its ID and its text. Handy for acronyms, which would otherwise come out as "Faq".</p>
+  <h3>Does it need jQuery?</h3>
+  <p>No. One small script and one stylesheet, no dependencies, loaded through Joomla's Web Asset Manager.</p>
+  <h3>Will it remember me?</h3>
+  <p>If you leave partway down and come back, a card offers to swim you back to where you were. Read markers can be remembered too. All of it lives only in your own browser; nothing is sent anywhere. <strong>Tune the tank</strong> has a button to forget it all.</p>
+  <h3>What about phones?</h3>
+  <p>Below the breakpoint the menu becomes a slim bar under the header that shows where you are. Tap it to open the full list.</p>
+
+  <div class="demo-ignored" data-wayfin-ignore>
+    <h3>Not in the menu</h3>
+    <p>This box is marked <code>data-wayfin-ignore</code>, so its heading is skipped. Useful for asides, callouts and modules that bring their own headings.</p>
+  </div>
+
+  <h2 id="for_developers">For developers</h2>
+  <p>Wayfin fires events you can hook into for analytics or your own code. Open <strong>Tune the tank</strong> to watch them arrive live.</p>
+  <table class="demo-specs">
+    <tbody>
+      <tr><th>wayfin:jump</th><td>Any jump, with how it happened: menu, separator, key, resume or surface.</td></tr>
+      <tr><th>wayfin:read</th><td>A section earned its read marker, with the seconds spent.</td></tr>
+      <tr><th>wayfin:finish</th><td>The visitor reached the end.</td></tr>
+      <tr><th>wayfin:copy</th><td>A copy-link hook was used.</td></tr>
+      <tr><th>wayfin:resume</th><td>The visitor clicked <em>Swim back</em>.</td></tr>
+      <tr><th>wayfin:change</th><td>The current section changed.</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="ship-it">Ship it</h2>
+  <p>A hyphenated ID, shown as "Ship It". Keep going to the bottom to see the swimmer celebrate.</p>
+  <p>Wayfin works with Joomla 5.4 and 6 and any template. It's built by Chaotic Fish Design, mostly for our own sites, and it's free.</p>
+</main>
+
+<aside>
+  <div id="wayfin-demo" class="wayfin wayfin--right wayfin--sticky wayfin--cream wayfin--m-topbar wayfin--progress wf-anim wf-from-right wayfin--stagger" style="--wf-top:96px;--wf-width:16rem;--wf-dur:600ms;--wf-delay:150ms;" data-wayfin='{"offset":96,"stickyTop":96}'></div>
+</aside>
+</div>
+
+<footer class="demo-footer">
+  <p>Wayfin by <a href="https://chaoticfishdesign.com">Chaotic Fish Design</a> · You've reached the shallows.</p>
+</footer>
+
+<button type="button" class="tank-btn" id="tank-btn" aria-expanded="false" aria-controls="tank">
+  <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>
+  Tune the tank
+</button>
+
+<div class="tank" id="tank" role="region" aria-label="Demo settings" hidden>
+  <h2>Tune the tank</h2>
+  <p>Change anything, then press <strong>Apply</strong>. The page reloads with your settings in the address bar, so you can share them.</p>
+  <form id="tank-form">
+    <fieldset>
+      <legend>Presets</legend>
+      <div class="tank-presets">
+        <button type="button" data-preset="">Classic</button>
+        <button type="button" data-preset="species=horse&amp;theme=ink">Sanctuary</button>
+        <button type="button" data-preset="rail=lateral&amp;theme=bare&amp;species=shark">Minimal</button>
+        <button type="button" data-preset="species=puffer&amp;side=left&amp;anim=left">Party</button>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Look</legend>
+      <div class="tank-grid">
+        <label>Swimmer
+          <select name="species">
+            <option value="fish">Fish</option>
+            <option value="clownfish">Clownfish</option>
+            <option value="puffer">Pufferfish</option>
+            <option value="shark">Shark</option>
+            <option value="goat">Hawke the goat</option>
+            <option value="horse">Tancho the horse</option>
+          </select>
+        </label>
+        <label>Theme
+          <select name="theme">
+            <option value="cream">Cream card</option>
+            <option value="ink">Ink card</option>
+            <option value="bare">Bare</option>
+          </select>
+        </label>
+        <label>Menu style
+          <select name="rail">
+            <option value="full">Full menu</option>
+            <option value="lateral">Lateral line</option>
+          </select>
+        </label>
+        <label>Accent
+          <input type="color" name="accent" value="#f77605">
+        </label>
+        <label>Side
+          <select name="side">
+            <option value="right">Right</option>
+            <option value="left">Left</option>
+          </select>
+        </label>
+        <label>Placement
+          <select name="mode">
+            <option value="sticky">Sticky in column</option>
+            <option value="fixed">Fixed to edge</option>
+          </select>
+        </label>
+        <label>Fade in from
+          <select name="anim">
+            <option value="right">Right</option>
+            <option value="left">Left</option>
+            <option value="top">Top</option>
+            <option value="bottom">Bottom</option>
+            <option value="none">No animation</option>
+          </select>
+        </label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Extras</legend>
+      <div class="tank-grid">
+        <label class="tank-check"><input type="checkbox" name="progress"> Reading progress</label>
+        <label class="tank-check"><input type="checkbox" name="fold"> Fold groups</label>
+        <label class="tank-check"><input type="checkbox" name="bubbles"> Bubble trail</label>
+        <label class="tank-check"><input type="checkbox" name="school"> School of fish</label>
+        <label class="tank-check"><input type="checkbox" name="ping"> Sonar ping</label>
+        <label class="tank-check"><input type="checkbox" name="sound"> Ping sound</label>
+        <label class="tank-check"><input type="checkbox" name="reads"> Read markers</label>
+        <label class="tank-check"><input type="checkbox" name="resume"> Welcome back</label>
+        <label class="tank-check"><input type="checkbox" name="time"> Minutes left</label>
+        <label class="tank-check"><input type="checkbox" name="hooks"> Copy-link hooks</label>
+        <label class="tank-check"><input type="checkbox" name="keys"> Keyboard [ ]</label>
+        <label class="tank-check"><input type="checkbox" name="stagger"> School in</label>
+        <label class="tank-check"><input type="checkbox" name="quit"> Quit school button</label>
+        <label class="tank-check"><input type="checkbox" name="min"> Minimize button</label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Splash log</legend>
+      <ol class="tank-log" id="tank-log" aria-live="off" tabindex="0" aria-label="Wayfin events"><li>Events show up here as they happen.</li></ol>
+    </fieldset>
+    <div class="tank-actions">
+      <button type="button" id="tank-forget">Forget me</button>
+      <button type="submit" class="tank-apply">Apply</button>
+    </div>
+  </form>
+</div>
+
+<script>
+/* Reads settings from the URL and writes them onto the Wayfin wrapper before
+   wayfin.min.js (deferred) boots. Mirrors what the Joomla module outputs. */
+(function () {
+  var q = new URLSearchParams(location.search);
+  var pick = function (k, allowed, d) { var v = q.get(k); return allowed.indexOf(v) !== -1 ? v : d; };
+  var on = function (k) { return q.get(k) !== '0'; };
+  var s = {
+    species: pick('species', ['fish', 'clownfish', 'puffer', 'shark', 'goat', 'horse'], 'fish'),
+    theme: pick('theme', ['cream', 'ink', 'bare'], 'cream'),
+    rail: pick('rail', ['full', 'lateral'], 'full'),
+    side: pick('side', ['right', 'left'], 'right'),
+    mode: pick('mode', ['sticky', 'fixed'], 'sticky'),
+    anim: pick('anim', ['right', 'left', 'top', 'bottom', 'none'], 'right'),
+    accent: /^#[0-9a-f]{6}$/i.test(q.get('accent') || '') ? q.get('accent') : '#f77605'
+  };
+  ['progress', 'fold', 'bubbles', 'school', 'ping', 'sound', 'reads', 'resume', 'time', 'hooks', 'keys', 'stagger', 'quit', 'min'].forEach(function (k) { s[k] = on(k); });
+
+  var el = document.getElementById('wayfin-demo');
+  var cls = ['wayfin', 'wayfin--' + s.side, 'wayfin--' + s.mode, 'wayfin--' + s.theme, 'wayfin--m-topbar'];
+  if (s.progress) cls.push('wayfin--progress');
+  if (s.rail === 'lateral') cls.push('wayfin--lateral');
+  if (s.anim !== 'none') { cls.push('wf-anim', 'wf-from-' + s.anim); if (s.stagger) cls.push('wayfin--stagger'); }
+  el.className = cls.join(' ');
+  el.style.cssText = '--wf-top:96px;--wf-mtop:72px;--wf-width:16rem;--wf-dur:600ms;--wf-delay:150ms;' + (s.accent !== '#f77605' ? '--wf-accent:' + s.accent + ';' : '');
+  el.setAttribute('data-wayfin', JSON.stringify({
+    offset: 96, stickyTop: 96, rail: s.rail, mode: s.mode, species: s.species, progress: s.progress,
+    fold: s.fold, bubbles: s.bubbles, school: s.school, ping: s.ping, pingSound: s.sound,
+    readMarks: s.reads, resume: s.resume, timeLeft: s.time, copyLink: s.hooks, keys: s.keys, keyHint: s.keys,
+    quitSchool: s.quit, minimize: s.min
+  }));
+
+  var layout = document.getElementById('demo-layout');
+  layout.classList.add('is-' + s.side);
+  if (s.mode === 'fixed') layout.classList.add('is-fixed');
+  if (s.rail === 'lateral') layout.classList.add('is-lateral');
+
+  /* Drawer */
+  var btn = document.getElementById('tank-btn');
+  var tank = document.getElementById('tank');
+  var form = document.getElementById('tank-form');
+  var setOpen = function (open) { tank.hidden = !open; btn.setAttribute('aria-expanded', String(open)); };
+  btn.addEventListener('click', function () { setOpen(tank.hidden); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !tank.hidden) { setOpen(false); btn.focus(); } });
+
+  Object.keys(s).forEach(function (k) {
+    var f = form.elements[k];
+    if (!f) return;
+    if (f.type === 'checkbox') f.checked = s[k];
+    else f.value = s[k];
+  });
+
+  var go = function (params) {
+    try { sessionStorage.setItem('wf-demo-y', String(window.scrollY)); } catch (e) { /* ignore */ }
+    location.search = params.toString();
+  };
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var p = new URLSearchParams();
+    Array.prototype.forEach.call(form.elements, function (f) {
+      if (!f.name) return;
+      if (f.type === 'checkbox') { if (!f.checked) p.set(f.name, '0'); }
+      else if (f.value !== { species: 'fish', theme: 'cream', rail: 'full', side: 'right', mode: 'sticky', anim: 'right', accent: '#f77605' }[f.name]) p.set(f.name, f.value);
+    });
+    go(p);
+  });
+  form.querySelectorAll('[data-preset]').forEach(function (b) {
+    b.addEventListener('click', function () { go(new URLSearchParams(b.getAttribute('data-preset'))); });
+  });
+  var forgetBtn = document.getElementById('tank-forget');
+  forgetBtn.addEventListener('click', function () {
+    if (window.Wayfin) {
+      window.Wayfin.forget();
+      window.Wayfin.minimize(false);
+    }
+    try {
+      Object.keys(localStorage).forEach(function (k) { if (k.indexOf('wayfin:') === 0) localStorage.removeItem(k); });
+    } catch (e) { /* ignore */ }
+    forgetBtn.textContent = 'Forgotten!';
+    setTimeout(function () { forgetBtn.textContent = 'Forget me'; }, 1600);
+  });
+
+  /* Splash log */
+  var log = document.getElementById('tank-log');
+  var first = true;
+  ['jump', 'read', 'finish', 'copy', 'resume', 'change', 'forget', 'minimize'].forEach(function (n) {
+    document.addEventListener('wayfin:' + n, function (e) {
+      var d = e.detail || {};
+      var bits = [];
+      if (d.label) bits.push(d.label);
+      if (d.via) bits.push('via ' + d.via);
+      if (d.seconds !== undefined) bits.push(d.seconds + 's');
+      if (n === 'change' && !d.label) bits.push('top of page');
+      if (n === 'minimize') bits.push(d.minimized ? 'minimized' : 'restored');
+      if (first) { log.textContent = ''; first = false; }
+      var li = document.createElement('li');
+      var b = document.createElement('b');
+      b.textContent = n;
+      li.append(b, ' ' + bits.join(' · '));
+      log.prepend(li);
+      while (log.children.length > 30) log.lastChild.remove();
+    });
+  });
+
+  /* Land back where you were after Apply */
+  try {
+    var y = sessionStorage.getItem('wf-demo-y');
+    if (y !== null) {
+      sessionStorage.removeItem('wf-demo-y');
+      history.scrollRestoration = 'manual';
+      window.addEventListener('load', function () { window.scrollTo(0, +y); });
+    }
+  } catch (e) { /* ignore */ }
+})();
+</script>
+<script src="../media/js/wayfin.min.js" defer></script>
+</body>
+</html>
