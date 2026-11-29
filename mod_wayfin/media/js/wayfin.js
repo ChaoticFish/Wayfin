@@ -1,4 +1,4 @@
-/*! Wayfin 1.3.2 | Chaotic Fish Design | GPL-2.0-or-later */
+/*! Wayfin 1.4.0 | Chaotic Fish Design | GPL-2.0-or-later */
 (() => {
   'use strict';
 
@@ -98,7 +98,8 @@
 
   /*=== Helpers ===*/
   const clamp = (n, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, n));
-  const behavior = (cfg) => (cfg.smooth && !motion.matches ? 'smooth' : 'auto');
+  // 'instant', not 'auto': a site-wide html{scroll-behavior:smooth} (the CFD kit has one) turns 'auto' smooth.
+  const behavior = (cfg) => (cfg.smooth && !motion.matches ? 'smooth' : 'instant');
   const rand = (lo, hi) => lo + Math.random() * (hi - lo);
 
   const titleCase = (s) => s.replace(/\s+/g, ' ').trim().split(' ')
@@ -116,6 +117,13 @@
     if (!s) s = 'section';
     if (/^\d/.test(s)) s = `s_${s}`;
     return s;
+  };
+
+  // True when an ID is just the element's text run through slugify (with or without a _2 suffix),
+  // as Wayfin or its editor button would make it. Such IDs label from the text, like generated ones.
+  const isTextSlug = (id, text) => {
+    const base = slugify(text);
+    return id === base || (id.startsWith(`${base}_`) && /^\d+$/.test(id.slice(base.length + 1)));
   };
 
   const uniqueId = (base) => {
@@ -294,7 +302,8 @@
       }
 
       document.addEventListener('click', (e) => {
-        if (this.el.contains(e.target)) return;
+        // Only real clicks: another script's a.click() (a download, say) mustn't close the menu.
+        if (!e.isTrusted || this.el.contains(e.target)) return;
         if (this.compact && this.open) this.setOpen(false);
         this.el.classList.remove('is-peek');
       });
@@ -422,8 +431,8 @@
             h.setAttribute('data-wf-generated', '');
           }
           if (!label) {
-            const generated = h.hasAttribute('data-wf-generated');
             const text = textOf(h);
+            const generated = h.hasAttribute('data-wf-generated') || isTextSlug(h.id, text);
             label = h.dataset.wayfinLabel || '';
             if (!label) {
               const useText = c.labelSource === 'text' || (c.labelSource === 'auto' && generated);
@@ -1166,7 +1175,7 @@
       if (this.compact) this.setOpen(false);
       this.el.classList.remove('is-peek');
       const h = it.h;
-      h.scrollIntoView({ behavior: opts.instant ? 'auto' : behavior(this.cfg), block: 'start' });
+      h.scrollIntoView({ behavior: opts.instant ? 'instant' : behavior(this.cfg), block: 'start' });
       if (!h.hasAttribute('tabindex')) h.setAttribute('tabindex', '-1');
       h.focus({ preventScroll: true });
       if (this.cfg.updateHash) window.history.replaceState(null, '', `#${h.id}`);
@@ -1209,7 +1218,7 @@
       let id = '';
       try { id = decodeURIComponent(window.location.hash.slice(1)); } catch (e) { return; }
       const it = this.track.find((t) => t.id === id);
-      if (it) requestAnimationFrame(() => it.h.scrollIntoView({ block: 'start' }));
+      if (it) requestAnimationFrame(() => it.h.scrollIntoView({ behavior: 'instant', block: 'start' }));
     }
 
     refresh() {

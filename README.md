@@ -1,27 +1,29 @@
-# Wayfin (mod_wayfin)
+# Wayfin (pkg_wayfin)
 
 A sticky "on this page" menu for Joomla, by **Chaotic Fish Design**.
 
-Wayfin reads the page's `h2` and `h3` headings, builds a menu from them, highlights where the visitor is, and sends a small orange fish swimming along the rail to keep them company.
+Wayfin reads the page's headings, builds a menu from them, highlights where the visitor is, and sends a small orange fish swimming along the rail to keep them company. An editor button sets what goes in the menu without typing attributes.
 
-- **Version:** 1.3.2
-- **Requires:** Joomla 5.4.x or Joomla 6.x, PHP 8.1+
-- **Dependencies:** none. One CSS file, one JS file (minified, about 15 KB gzipped together), no jQuery.
-- **Prefix:** `wf-` (wrapper class `wayfin`)
+- **Version:** 1.4.0
+- **Requires:** Joomla 5 and 6, PHP 8.2+
+- **Package:** `pkg_wayfin`, holding the site module `mod_wayfin` and the editor button `plg_editors-xtd_wayfin`
+- **Updates:** through Joomla's own updater, from the Chaotic Fish Design update server
+- **Dependencies:** none. On the site: one CSS file, one JS file (minified, about 15 KB gzipped together), no jQuery.
+- **Prefix:** `wf-` on the site (wrapper class `wayfin`), `wfp-` in the editor popup
 - **License:** GPL-2.0-or-later
 
 ---
 
 ## Install
 
-1. Zip the `mod_wayfin` folder (or use the supplied zip) and install it from **System → Install → Extensions**.
+1. Install `pkg_wayfin-1.4.0.zip` from **System → Install → Extensions**. It installs the module and the editor button, and switches the button on. Sites with the 1.3.x module just install the package over it: settings and module positions stay.
 2. **Content → Site Modules → New → Wayfin**.
 3. Pick a module position beside your content (e.g. a right sidebar) and assign it to the pages you want.
 4. Check the **Advanced** tab (see *Making sticky actually stick* below).
 
 The `demo/` folder is not installed. It's a live demo with a **Tune the tank** drawer for trying every look setting (presets, swimmer, theme, menu style, side, accent, extras), a live event log, and a *Forget me* button that clears the demo's saved memory.
 
-To host it, upload the package's `demo/` and `media/` folders side by side, for example `/files/demos/wayfin/demo/wayfin-demo.html` and `/files/demos/wayfin/media/`. Settings travel in the address bar (`?species=goat&theme=ink`), so a configured demo can be linked to directly.
+To host it, upload the source's `mod_wayfin/demo/` and `mod_wayfin/media/` folders side by side, for example `/files/demos/wayfin/demo/wayfin-demo.html` and `/files/demos/wayfin/media/`. Settings travel in the address bar (`?species=goat&theme=ink`), so a configured demo can be linked to directly.
 
 ---
 
@@ -31,7 +33,7 @@ To host it, upload the package's `demo/` and `media/` folders side by side, for 
 2. **Which headings.** `h1`, `h2` and `h3` by default; also `h1`+`h2`, `h2`+`h3`, or `h2` only. Indenting follows the levels actually found, so on a page with no `h1` the `h2`s sit at the top level. Joomla usually prints the article title outside `.com-content-article__body`; set *Scan Within* to `.com-content-article` to include it. Skipped: anything matching *Ignore* (default `.wayfin-ignore, [data-wayfin-ignore]`), hidden headings, empty headings, and headings inside any Wayfin module.
 3. **IDs.** A heading without an `id` gets one, built from its text: lowercase, accents stripped, apostrophes dropped, everything else becomes `_`. Duplicates get `_2`, `_3`. IDs starting with a digit get an `s_` prefix.
 4. **Menu text** (*Menu Text* setting):
-   - **Auto** (default): headings that **already had an ID** use the ID, with underscores turned into spaces and each word capitalized. `ids_with_underscores` → **Ids With Underscores**. Headings that **got an ID from Wayfin** use their own text as written.
+   - **Auto** (default): headings that **already had an ID** use the ID, with underscores turned into spaces and each word capitalized. `ids_with_underscores` → **Ids With Underscores**. Headings that **got an ID from Wayfin**, or whose ID is just their own text in ID form (`<h2 id="under_the_hood">Under the hood</h2>`, what the editor button's *permanent ID* option writes), use their own text as written.
    - **Always from ID**: every heading uses its ID, including generated ones.
    - **Always heading text**: ignores IDs for labels.
    - *Hyphens Become Spaces* (default on) treats `ship-it` like `ship_it`.
@@ -61,6 +63,29 @@ To host it, upload the package's `demo/` and `media/` folders side by side, for 
    - Heed also works on headings Wayfin wouldn't normally scan, e.g. a single `h4`.
    - Every separator is a link to its group's first heading.
    - **Fold Groups** (default on): only the group you're reading in shows its items; the rest fold up to their separator. Folded items are hidden from keyboard and screen readers until their group opens.
+
+---
+
+## Editor button
+
+**Button - Wayfin** adds a **Wayfin** button to the article editor (in TinyMCE it's in the **CMS Content** menu; in CodeMirror and Editor - None it's under the editor). It writes the same `data-wayfin-*` attributes described above, so nothing changes on the site side. The popup has two views:
+
+**This element**
+- In TinyMCE, put the cursor in a heading or block first. The *Element* list offers it and the blocks around it (heading, `div`, `section`, …).
+- In a code editor, select the element's code (at least its opening tag). The first opening tag in the selection is changed. A selection with no tag is wrapped in a new `<div>`.
+- **Show in menu:** *As Wayfin decides*, *Skip it, and everything inside* (`data-wayfin-ignore`), *Add it as a menu item* (`data-wayfin-heed`), or *Add it, skip everything inside* (both, the module-wrapper case).
+- **Menu text** (`data-wayfin-label`, or the heed text), **Menu level** for added items (`data-wayfin-level`) and **Group label** (`data-wayfin-separator`).
+- The opening tag is previewed live. *Clear Wayfin settings* takes every `data-wayfin-*` attribute (and the `wayfin-ignore`/`wayfin-heed` classes) off the element.
+
+**Whole page**
+- **Page menu:** the menu Wayfin would build from this article with its default settings (h1–h3). Each row can be renamed or skipped; group rows (§) set the group label. Items inside a skipped block show as skipped and can't be switched on one by one.
+- **Heading check:** empty headings, IDs used more than once, skipped heading levels (h2 straight to h4) and more than one h1.
+- **Give every heading a permanent ID:** adds an `id` to headings without one (and replaces duplicate IDs on later copies), built the same way Wayfin builds them, so `#links` keep working when the heading text changes. Labels don't change: an ID that is just the heading's text in ID form labels from the text (see *Menu text* above).
+- *Apply* changes only the view that's showing.
+
+Changes in TinyMCE are one undo step. In code editors the whole-page view matches elements to their tags in the source; if it can't match them safely it changes nothing and says so.
+
+The preview uses Wayfin's defaults, not a particular module's settings (*Headings*, *Ignore*, *Heed*, *Separator Threshold*), so a module set to `h2` only will show fewer items on the site.
 
 ---
 
@@ -193,22 +218,35 @@ Main classes: `.wf-panel`, `.wf-fold` (wraps each group's list), `.wf-time`, `.w
 - Multiple Wayfin modules on one page are supported. Keyboard shortcuts go to the first one with shortcuts enabled. Copy hooks aren't duplicated.
 - *Scan Within* is split on commas, so a selector that itself contains commas (like `:is(a, b)`) won't work there.
 
+- With Joomla's **Debug System** on, the readable `wayfin.js` and `wayfin.css` load instead of the `.min` files (Joomla does this by itself).
+
 ### Files
 
 ```
-mod_wayfin/
-├── mod_wayfin.xml
-├── services/provider.php
-├── src/Dispatcher/Dispatcher.php     settings → JSON config + classes
-├── tmpl/default.php                   empty wrapper; JS builds the menu
-├── language/en-GB/mod_wayfin.ini, mod_wayfin.sys.ini
-├── media/                             → /media/mod_wayfin/
-│   ├── joomla.asset.json              points at the .min files
-│   ├── css/wayfin.css, wayfin.min.css readable source + shipped build
-│   ├── js/wayfin.js, wayfin.min.js    readable source + shipped build
-│   └── images/                        artwork loaded on demand
-├── demo/wayfin-demo.html              live demo with settings drawer (not installed)
-├── build.sh                           rebuilds the .min files (not installed)
+wayfin/                                  source (wayfin-1.4.0-source.zip)
+├── pkg_wayfin.xml                       package manifest, with the update server
+├── script.php                           checks PHP 8.2+ and Joomla 5+, enables the button on first install
+├── language/en-GB/pkg_wayfin.sys.ini
+├── mod_wayfin/
+│   ├── mod_wayfin.xml
+│   ├── services/provider.php
+│   ├── src/Dispatcher/Dispatcher.php    settings → JSON config + classes
+│   ├── tmpl/default.php                 empty wrapper; JS builds the menu
+│   ├── language/en-GB/mod_wayfin.ini, mod_wayfin.sys.ini
+│   ├── media/                           → /media/mod_wayfin/
+│   │   ├── joomla.asset.json            points at the .min files
+│   │   ├── css/wayfin.css, wayfin.min.css
+│   │   ├── js/wayfin.js, wayfin.min.js
+│   │   └── images/                      artwork loaded on demand
+│   └── demo/wayfin-demo.html            live demo (not installed)
+├── plg_editors-xtd_wayfin/
+│   ├── wayfin.xml
+│   ├── services/provider.php
+│   ├── src/Extension/Wayfin.php         registers the button and its strings
+│   ├── language/en-GB/plg_editors-xtd_wayfin.ini, .sys.ini
+│   └── media/js/                        → /media/plg_editors-xtd_wayfin/
+│       └── wayfin-button.js, wayfin-button.min.js
+├── build.py
 └── README.md
 ```
 
@@ -216,15 +254,58 @@ mod_wayfin/
 
 ## Building
 
-Edit the readable `media/js/wayfin.js` and `media/css/wayfin.css`, then rebuild the minified files Joomla loads:
-
 ```sh
-sh build.sh
+python3 build.py
 ```
 
-Needs Node (it runs terser and csso through `npx`). Bump the version in `mod_wayfin.xml`, `media/joomla.asset.json` and the two source headers together.
+1. Checks the version is the same in all eight places (the three manifests, the module's `joomla.asset.json`, the JS and CSS headers, the button's asset version) and that this README has a changelog entry for it. Stops if not.
+2. Checks CSS properties are in alphabetical order in every minified rule.
+3. Minifies `wayfin.js`, `wayfin.css` and `wayfin-button.js` (terser and csso through `npx`, so it needs Node).
+4. Builds `dist/pkg_wayfin-<version>.zip` (the demo isn't in it) and `dist/wayfin-<version>-source.zip`.
+5. If the `cfd-updates` folder is found (`$CFD_UPDATES`, else `../cfd-updates`), runs `cfd_update.release('pkg_wayfin', zip)` to write the update-server files. Otherwise it says it skipped that.
+6. Prints the zip size and requirements for the Tools page.
+
+`python3 build.py --no-min` skips step 3.
+
+---
+
+## Test checklist (1.4.0)
+
+Package
+- [ ] Fresh site: install the package. Both extensions listed under the package; **Button - Wayfin** is enabled.
+- [ ] Site with 1.3.2: install over it. Existing module keeps its settings and position; **Extensions → Manage** shows it as part of *Wayfin*.
+- [ ] **System → Update → Extensions → Check for updates** lists the Chaotic Fish Design update site, with no error.
+- [ ] Uninstalling the module on its own is blocked; uninstalling the package removes both.
+
+Site
+- [ ] Menu jumps land at the Link Offset on a page with the CFD kit CSS (`html{scroll-behavior:smooth}`): smooth when *Smooth Scrolling* is on, instant with it off, and instant under reduced motion.
+- [ ] Mobile bar: open it, then trigger a download or another script's `.click()` elsewhere. The bar stays open; a real tap outside still closes it.
+- [ ] Tab order with A11ytoolbar: skip link, A+, Wayfin, page (fixed and phone bar).
+
+Editor button
+- [ ] TinyMCE: cursor in a heading → Wayfin → *Skip it* → Apply. The heading gets `data-wayfin-ignore`; Ctrl+Z undoes it in one step.
+- [ ] TinyMCE: cursor in a module wrapper `div` → *Add it, skip everything inside* with text → Apply. Site menu shows the item and none of the module's headings.
+- [ ] CodeMirror: select a `<div …>` opening tag → set a Group label → Apply. Only that tag changes.
+- [ ] CodeMirror: select plain text → the popup offers to wrap it in a `<div>`.
+- [ ] Whole page: rename one item, skip another, Apply. Site menu matches.
+- [ ] Whole page: an article with an empty heading, a duplicate ID and an h2→h4 jump lists all three. *Give every heading a permanent ID* adds IDs; the site menu labels don't change.
+- [ ] Admin dark mode: popup readable; Escape and × close it.
+
+---
 
 ## Changelog
+
+### 1.4.0
+- **Now a package** (`pkg_wayfin`): the module plus a new editor button. Updates arrive through Joomla's updater from the Chaotic Fish Design update server.
+- **Editor button:** sets Skip, Add (heed), menu text, level and group label on the element at the cursor or in the selection, with a live tag preview.
+- **Page menu preview** in the button: rename or skip every item from one list.
+- **Heading check:** empty headings, duplicate IDs, skipped levels, more than one h1.
+- **Give every heading a permanent ID**, so links survive heading edits.
+- Fix: on sites with `html{scroll-behavior:smooth}` (the CFD kit has it), jumps with *Smooth Scrolling* off, under reduced motion, and the *Welcome back* restore were smooth instead of instant.
+- Change: a heading whose ID is just its own text in ID form now labels from its text (`<h2 id="faq">FAQ</h2>` shows **FAQ**, not **Faq**). Other IDs still label as before.
+- Fix: a script clicking a link for you (a download button, say) closed the open mobile menu. Only real clicks outside close it now.
+- Requirements now read **Joomla 5 and 6, PHP 8.2+**, and the installer checks them.
+- New `build.py` replaces `build.sh`: version check across all files, CSS order check, both zips, update-server files.
 
 ### 1.3.2
 - Keyboard order: when fixed to the window edge, or showing as the phone bar, Wayfin now sits at the start of `<body>`, right after any skip link and A11ytoolbar's A+ button, so keyboard users reach it where it appears on screen instead of after the whole page. Sticky placement is unchanged.
