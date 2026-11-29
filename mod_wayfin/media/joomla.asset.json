@@ -1,7 +1,7 @@
 {
   "$schema": "https://developer.joomla.org/schemas/json-schema/web_assets.json",
   "name": "mod_wayfin",
-  "version": "1.3.1",
+  "version": "1.3.2",
   "description": "Wayfin sticky section menu",
   "license": "GPL-2.0-or-later",
   "assets": [

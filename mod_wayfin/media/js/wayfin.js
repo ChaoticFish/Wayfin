@@ -1,4 +1,4 @@
-/*! Wayfin 1.3.1 | Chaotic Fish Design | GPL-2.0-or-later */
+/*! Wayfin 1.3.2 | Chaotic Fish Design | GPL-2.0-or-later */
 (() => {
   'use strict';
 
@@ -148,6 +148,27 @@
     return document.body;
   };
 
+  // Tab order follows DOM order, not screen position. When Wayfin is fixed
+  // (fixed placement, or the phone bar) it shows at the top or edge of the
+  // screen, so it should also come early for keyboard users: right after any
+  // skip link and A11ytoolbar's A+ button, but never in front of them. Those
+  // insert themselves at the start of <body> too, so this steps past whatever
+  // is already there; if they arrive later, they land in front of Wayfin anyway.
+  const isSkipLink = (a) => !!a && /skip/i.test(`${a.textContent || ''} ${a.getAttribute('aria-label') || ''} ${a.className || ''}`);
+  const earlySpot = () => {
+    let n = document.body.firstChild;
+    while (n) {
+      if (n.nodeType === 1) {
+        const el = n;
+        const a = el.matches('a[href^="#"]') ? el : (el.childElementCount <= 2 ? el.querySelector(':scope > a[href^="#"]') : null);
+        const lead = el.matches('script,style,link,meta,noscript,template,.a11y-toolbar,.a11y-toolbar__skip,.wayfin') || isSkipLink(a);
+        if (!lead) break;
+      }
+      n = n.nextSibling;
+    }
+    return n;
+  };
+
   const isEditable = (t) => t instanceof Element
     && (t.isContentEditable || !!t.closest('input,textarea,select'));
 
@@ -268,6 +289,8 @@
         this.mq = window.matchMedia(`(max-width: ${this.cfg.breakpoint - 0.02}px)`);
         this.mq.addEventListener('change', () => this.setCompact(this.mq.matches));
         this.setCompact(this.mq.matches);
+      } else {
+        this.placeEarly(this.cfg.mode === 'fixed');
       }
 
       document.addEventListener('click', (e) => {
@@ -913,8 +936,23 @@
       this.update(true);
     }
 
+    // Moves Wayfin to the top of <body> while it's fixed, and back to its own
+    // spot (marked with a comment) when it returns to the sticky column.
+    placeEarly(on) {
+      if (on && !this.home && this.el.parentNode) {
+        this.home = document.createComment('wayfin');
+        this.el.parentNode.insertBefore(this.home, this.el);
+        document.body.insertBefore(this.el, earlySpot());
+      } else if (!on && this.home) {
+        this.home.parentNode.insertBefore(this.el, this.home);
+        this.home.remove();
+        this.home = null;
+      }
+    }
+
     setCompact(on) {
       this.compact = on;
+      this.placeEarly(this.cfg.mode === 'fixed' || (on && this.cfg.mobile === 'topbar'));
       this.el.classList.toggle('is-compact', on);
       this.el.classList.remove('is-peek');
       if (!this.toggle) return;

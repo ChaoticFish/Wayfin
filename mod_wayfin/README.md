@@ -4,7 +4,7 @@ A sticky "on this page" menu for Joomla, by **Chaotic Fish Design**.
 
 Wayfin reads the page's `h2` and `h3` headings, builds a menu from them, highlights where the visitor is, and sends a small orange fish swimming along the rail to keep them company.
 
-- **Version:** 1.3.1
+- **Version:** 1.3.2
 - **Requires:** Joomla 5.4.x or Joomla 6.x, PHP 8.1+
 - **Dependencies:** none. One CSS file, one JS file (minified, about 15 KB gzipped together), no jQuery.
 - **Prefix:** `wf-` (wrapper class `wayfin`)
@@ -226,6 +226,9 @@ Needs Node (it runs terser and csso through `npx`). Bump the version in `mod_way
 
 ## Changelog
 
+### 1.3.2
+- Keyboard order: when fixed to the window edge, or showing as the phone bar, Wayfin now sits at the start of `<body>`, right after any skip link and A11ytoolbar's A+ button, so keyboard users reach it where it appears on screen instead of after the whole page. Sticky placement is unchanged.
+
 ### 1.3.1
 - **Quit school** button for visitors: wipes read markers, school and saved place for the page.
 - **Minimize** button and round restore tab, remembered across the site.
@@ -277,6 +280,14 @@ Needs Node (it runs terser and csso through `npx`). Bump the version in `mod_way
 
 ### 1.0.0
 - First release.
+
+## Keyboard order
+
+Tab order follows the order things appear in the page's code, not where they appear on screen.
+
+- **Sticky in a module position:** Wayfin stays exactly where Joomla renders it. Its Tab position is the module position's place in the template; in a T4 right sidebar that's after the article, which matches the layout. Visitors can still jump between sections at any time with `[` and `]`.
+- **Fixed to the window edge, and the phone bar:** Wayfin shows at the top or edge of the screen, so it also moves to the **start of `<body>`** (with `insertBefore`), right after any skip link and A11ytoolbar's A+ button, never in front of them. It leaves a marker where it was and moves back when it returns to the sticky column (for example when a phone-width window is widened). Tab order on a page with A11ytoolbar 1.5.3: skip link, A+, Wayfin, then the page.
+- Checked with real Tab and Shift+Tab in Chromium, with the toolbar's script running both before and after Wayfin's, with a template skip link, and with none.
 
 ## Site scripts that intercept anchor clicks
 
