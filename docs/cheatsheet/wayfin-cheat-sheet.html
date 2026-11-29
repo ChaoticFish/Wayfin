@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Wayfin Cheat Sheet: Writing Pages · Wayfin 1.4.1</title>
+<style>
+:root {
+  --ink: #1f1f1c;
+  --text: #2b2a27;
+  --muted: #5f5e5a;
+  --purple: #721a82;
+  --orange: #f77605;
+  --orange-dk: #b84f00;
+  --cream: #f7f3ef;
+  --line: #e2dcd5;
+  --teal: #05b5c3;
+}
+@page { size: letter; margin: 0; }
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{color:var(--text);font-family:Carlito,Calibri,sans-serif;font-size:10.5pt;line-height:1.38}
+h1,h2,h3,.sans{font-family:"Liberation Sans",Arial,sans-serif}
+code,.mono{font-family:"Liberation Mono",monospace;font-size:.9em}
+.page{height:11in;overflow:hidden;padding:0 .7in;position:relative;width:8.5in}
+.page+.page{break-before:page}
+.band{background:#000;height:1.86in;margin:0 -.7in;position:relative}
+.band .mark{display:block;height:1.08in;left:50%;position:absolute;top:.14in;transform:translateX(-50%)}
+.band .word{display:block;left:50%;position:absolute;top:1.26in;transform:translateX(-50%);width:1.86in}
+.band .who,.runhead{font-family:Carlito,sans-serif;font-size:8pt;font-weight:700;position:absolute;right:.7in;top:.33in}
+.band .who{color:#fff}
+.wave{display:block;height:.42in;margin:-.24in -.7in 0;width:calc(100% + 1.4in)}
+.runhead{color:var(--purple);top:.3in}
+.eyebrow{color:var(--orange-dk);font-family:"Liberation Sans",sans-serif;font-size:8.5pt;font-weight:700;letter-spacing:.18em;margin:.06in 0 0;text-align:center}
+h1{color:var(--ink);font-size:24pt;line-height:1.15;margin:.04in 0 .02in;text-align:center}
+.sub{color:var(--purple);font-size:13pt;margin:0;text-align:center}
+.ver{color:var(--muted);font-size:8.5pt;margin:.02in 0 .1in;text-align:center}
+.intro{background:var(--cream);border-left:5px solid var(--orange);border-radius:0 6px 6px 0;margin:0 0 .08in;padding:.08in .16in}
+.intro p{margin:0}
+h2{color:var(--purple);font-size:15pt;margin:.1in 0 .07in}
+.anat{align-items:flex-start;display:flex;gap:.32in}
+.shot{flex:none;margin:0}
+.pos{position:relative}
+.shot img{border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,.18);display:block}
+.shot figcaption,.cap{color:var(--muted);font-size:8pt;font-style:italic;margin-top:.06in;text-align:center}
+.n{align-items:center;background:var(--orange);border:2px solid #fff;border-radius:50%;box-shadow:0 1px 3px rgba(0,0,0,.25);color:#fff;display:inline-flex;font-family:"Liberation Sans",sans-serif;font-size:8pt;font-weight:700;height:19px;justify-content:center;line-height:1;width:19px}
+.shot .n{position:absolute;transform:translate(-50%,-50%)}
+table{border-collapse:collapse;font-size:9pt;width:100%}
+th{background:var(--ink);color:#fff;font-family:"Liberation Sans",sans-serif;font-size:8.5pt;padding:.06in .08in;text-align:left}
+th:first-child{border-radius:6px 0 0 0}
+th:last-child{border-radius:0 6px 0 0}
+td{border-bottom:1px solid var(--line);padding:.05in .08in;vertical-align:top}
+.page.tight td{padding:.04in .08in}
+.page.tight table{font-size:8.8pt}
+tbody tr:nth-child(even) td{background:var(--cream)}
+td.num{padding-right:0;width:26px}
+td b,.rowhead{color:var(--ink)}
+.words{display:grid;gap:.07in .22in;grid-template-columns:repeat(3,1fr);margin-top:.04in}
+.words div{border-left:3px solid var(--purple);font-size:9pt;padding-left:.08in}
+.words b{color:var(--ink);display:block;font-size:9.5pt}
+.over{border-top:2px dotted #c9c2ba;color:var(--purple);font-weight:700;margin-top:.1in;padding-top:.06in;text-align:right}
+.over svg{height:12px;margin-left:6px;vertical-align:middle;width:32px}
+.cols{display:grid;gap:.3in;grid-template-columns:1fr 1fr}
+.btn-area{align-items:flex-start;display:flex;gap:.26in}
+.steps{font-size:9.3pt;margin:0;padding:0}
+.steps dt{color:var(--purple);font-family:"Liberation Sans",sans-serif;font-size:9pt;font-weight:700;margin-top:.05in}
+.steps dt:first-child{margin-top:0}
+.steps dd{margin:.01in 0 0}
+.badge{border:1px solid #cfc8c0;border-radius:4px;color:var(--ink);display:inline-block;font-family:"Liberation Sans",sans-serif;font-size:7.5pt;font-weight:700;line-height:1.35;padding:0 .3em}
+.badge--add{border-style:dashed}
+.badge--h{background:#efebe6;border-color:transparent}
+.wash{align-items:stretch;display:flex;gap:.12in}
+.wash .box{border-radius:8px;flex:1;padding:.08in .12in}
+.wash .in{background:var(--cream);border:1.5px dashed #c9c2ba}
+.wash .out{border:2px solid var(--purple)}
+.wash .lab{color:var(--orange-dk);font-family:"Liberation Sans",sans-serif;font-size:7.5pt;font-weight:700;letter-spacing:.12em;margin:0 0 .04in}
+.wash .out .lab{color:var(--purple)}
+.wash ul{list-style:none;margin:0;padding:0}
+.wash li{font-size:9.2pt;line-height:1.3;min-height:.31in;padding:.02in 0}
+.wash .in li{font-family:"Liberation Mono",monospace;font-size:8.2pt}
+.wash .in li em{color:var(--muted);font-family:Carlito,sans-serif;font-size:9pt}
+.wash .out li{font-weight:700}
+.wash .out li span{color:var(--muted);display:block;font-size:8pt;font-weight:400}
+.arrow{align-self:center;flex:none;width:34px}
+.check{list-style:none;margin:0;padding:0}
+.check li{font-size:9.3pt;margin:0 0 .035in;padding-left:.26in;position:relative}
+.check li::before{border:1.5px solid #4a4945;border-radius:3px;content:"";height:12px;left:0;position:absolute;top:2px;width:12px}
+.setup{border:1px solid var(--line);border-radius:8px;font-size:9pt;margin:0;padding:.08in .12in}
+.setup p{margin:0 0 .05in}
+.setup dl{margin:0}
+.setup dt{color:var(--purple);float:left;font-weight:700;width:.86in}
+.setup dd{margin:0 0 .04in .9in}
+.tip{align-items:center;background:var(--cream);border-radius:8px;display:flex;gap:.16in;margin:.12in 0 0;padding:.07in .16in}
+.tip img{border:3px solid var(--orange);border-radius:50%;flex:none;height:.56in;width:.56in}
+.tip p{margin:0}
+.dark{align-items:center;background:var(--ink);border-radius:10px;color:#ece8e3;display:flex;gap:.2in;margin-top:.12in;padding:.12in .2in}
+.dark figure{flex:none;margin:0;position:relative}
+.dark img{border:3px solid var(--orange);border-radius:50%;display:block;height:.8in;width:.8in}
+.dark figcaption{background:#fff;border-radius:3px;bottom:-.06in;color:var(--ink);font-family:"Liberation Sans",sans-serif;font-size:7pt;font-weight:700;left:50%;padding:1px 5px;position:absolute;transform:translateX(-50%);white-space:nowrap}
+.dark p{margin:0}
+.dark b{color:#fbab5e}
+.foot{bottom:.32in;color:var(--muted);font-size:8pt;left:.7in;position:absolute;right:.7in}
+.foot .r{position:absolute;right:0}
+.foot .fish{bottom:-.06in;height:.34in;left:68%;position:absolute}
+.tight h2{margin-top:.14in}
+.mt0{margin-top:0}
+.trouble td:first-child{font-weight:700;width:2.05in}
+.ready td:nth-child(2){width:1.3in}
+.ready td:first-child{width:2.7in}
+.trouble td:last-child{width:2.35in}
+</style>
+</head>
+<body>
+
+<!-- PAGE 1 -->
+<section class="page">
+  <div class="band">
+    <img class="mark" src="img/tw-006.png" alt="">
+    <img class="word" src="img/tw-008.png" alt="Chaotic Fish Design Studio">
+    <span class="who">Chaotic Fish Design</span>
+  </div>
+  <svg class="wave" viewBox="0 0 1000 42" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 0H1000V20C900 12 820 10 700 17S480 26 360 18 160 12 0 22Z" fill="#000"/>
+    <path d="M0 22C160 12 240 14 360 18S580 26 700 17 900 12 1000 20V27C900 19 820 18 700 24S480 33 360 26 160 19 0 29Z" fill="#721a82"/>
+    <path d="M0 29C160 19 240 21 360 26S580 33 700 24 900 19 1000 27V34C900 26 820 25 700 31S480 40 360 33 160 26 0 36Z" fill="#f77605"/>
+  </svg>
+
+  <p class="eyebrow">CHEAT SHEET · KEEP IT BY THE KEYBOARD</p>
+  <h1>Writing pages for Wayfin</h1>
+  <p class="sub">For people who write the articles Wayfin's menu is built from</p>
+  <p class="ver">Wayfin 1.4.1 · 17 November 2026</p>
+
+  <div class="intro"><p><b>Wayfin is the “On this page” menu</b> beside the article (a bar under the header on phones). It has no content of its own: every item is a heading you wrote. This sheet shows which part of your article ends up where, and how the <b>Wayfin</b> button in the editor changes it.</p></div>
+
+  <h2>Anatomy of the menu</h2>
+  <div class="anat">
+    <figure class="shot" style="width:1.72in">
+      <div class="pos"><img src="img/menu.png" alt="The Wayfin menu, with numbered callouts" style="width:1.72in">
+      <!-- positions are fractions of the 272 x 625 css-px screenshot -->
+      <span class="n" style="left:-2%;top:18.2%">1</span>
+      <span class="n" style="left:-2%;top:43.8%">2</span>
+      <span class="n" style="left:-2%;top:60%">3</span>
+      <span class="n" style="left:-2%;top:49.3%">4</span>
+      <span class="n" style="left:-2%;top:54.6%">5</span>
+      <span class="n" style="left:101%;top:34.6%">6</span>
+      <span class="n" style="left:-2%;top:35.8%">7</span></div>
+      <figcaption>The menu part way down the Wayfin demo, with the default fish.</figcaption>
+    </figure>
+    <table>
+      <thead><tr><th colspan="2">In your article</th><th>What Wayfin does with it</th></tr></thead>
+      <tbody>
+        <tr><td class="num"><span class="n">1</span></td><td><b>A group</b>: a box holding three or more headings, or one you gave a <b>Group label</b></td><td>One label with its headings folded under it. Only the group being read stays open.</td></tr>
+        <tr><td class="num"><span class="n">2</span></td><td><b>H1 and H2</b> headings</td><td>One menu item each, showing the heading's words (see <i>Your heading, menu-ready</i> over the page).</td></tr>
+        <tr><td class="num"><span class="n">3</span></td><td><b>H3</b> headings</td><td>Indented under the heading above. H4 to H6 stay out of the menu.</td></tr>
+        <tr><td class="num"><span class="n">4</span></td><td>A box you <b>added</b> with the Wayfin button</td><td>A menu item for something that isn't a heading: a demo, a form, a gallery.</td></tr>
+        <tr><td class="num"><span class="n">5</span></td><td><b>Menu text</b> set with the Wayfin button</td><td>Shown instead of the heading's words. Good for acronyms and long headings.</td></tr>
+        <tr><td class="num"><span class="n">6</span></td><td>Nothing: the reader does this</td><td>The highlight is where they are. A section read through earns a check.</td></tr>
+        <tr><td class="num"><span class="n">7</span></td><td>Nothing: counted from your words</td><td>The swimmer rides the rail at the reader's spot; under the menu, the minutes left.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Words on this sheet</h2>
+  <div class="words">
+    <div><b>Menu item</b>One heading's line in the menu. A click jumps to it.</div>
+    <div><b>Group</b>A label with headings folded under it.</div>
+    <div><b>Added item</b>A box that isn't a heading, put in the menu on purpose.</div>
+    <div><b>Skip</b>Keep a heading, or a whole box, out of the menu.</div>
+    <div><b>Menu text</b>Your own wording for one menu item. The heading on the page doesn't change.</div>
+    <div><b>Permanent ID</b>A heading's fixed link name, so shared links keep working.</div>
+  </div>
+
+  <p class="over">Over the page: the Wayfin button, a Save checklist, and where lost headings go<svg viewBox="0 0 32 12" aria-hidden="true"><path d="M1 6c4-6 8-6 12 0s8 6 12 0l4-3" fill="none" stroke="#f77605" stroke-width="2.2" stroke-linecap="round"/></svg></p>
+</section>
+
+<!-- PAGE 2 -->
+<section class="page tight">
+  <span class="runhead">Chaotic Fish Design</span>
+  <h2 style="margin-top:.6in">The Wayfin button</h2>
+  <div class="btn-area">
+    <figure class="shot" style="width:2.95in">
+      <img src="img/popup_key.png" alt="The Whole page view: a key to the Group, Added and H2 badges, then the menu items" style="width:2.95in">
+      <figcaption>Whole page view: the key, then every menu item.</figcaption>
+    </figure>
+    <dl class="steps">
+      <dt>Open it</dt>
+      <dd>TinyMCE: <b>CMS Content › Wayfin</b>. Other editors: the button under the editor.</dd>
+      <dt>This element</dt>
+      <dd>Click in a heading or box first. Skip it, add a box to the menu, or set its <b>Menu text</b> or <b>Group label</b>.</dd>
+      <dt>Whole page</dt>
+      <dd>Rename or <b>Skip</b> any menu item from one list. The <b>Heading check</b> spots empty headings, IDs used twice, skipped levels and extra H1s. <b>Permanent IDs</b> keep shared links working after you edit a heading.</dd>
+      <dt>Apply</dt>
+      <dd>Changes the view you're on. <b>Ctrl+Z</b> undoes it.</dd>
+    </dl>
+  </div>
+
+  <h2>Your heading, menu-ready</h2>
+  <table class="ready">
+    <thead><tr><th>You wrote</th><th>The menu shows</th><th>Because</th></tr></thead>
+    <tbody>
+      <tr><td><span class="mono">Tools and tips:</span></td><td><b>Tools and tips</b></td><td>Your words, with end punctuation trimmed</td></tr>
+      <tr><td><span class="mono">FAQ</span>, with a permanent ID</td><td><b>FAQ</b></td><td>A permanent ID never changes the words</td></tr>
+      <tr><td><span class="mono">Where it began</span>, hand-typed ID <span class="mono">our_story</span></td><td><b>Our Story</b></td><td>A hand-typed ID wins. Set Menu text to change it</td></tr>
+      <tr><td><span class="mono">Questions people ask</span>, with Menu text set</td><td><b>FAQ &amp; Odd Bits</b></td><td>Menu text always wins</td></tr>
+    </tbody>
+  </table>
+
+  <div class="cols">
+    <div>
+      <h2>Before you press Save</h2>
+      <ul class="check">
+        <li>One H1 at most (the template shows the title)</li>
+        <li>No skipped levels: H2 then H3, not H2 then H4</li>
+        <li>Headings short enough for the menu</li>
+        <li>Heading check says <b>No problems found</b></li>
+        <li>Boxes holding a module's headings are skipped</li>
+        <li>Permanent IDs ticked if you'll share links</li>
+      </ul>
+    </div>
+    <div>
+      <h2>For whoever sets it up</h2>
+      <dl class="setup">
+        <dt>Headings</dt><dd>H1 to H3 by default</dd>
+        <dt>Placement</dt><dd>Sticky, or fixed to the window edge</dd>
+        <dt>On Mobile</dt><dd>A bar under the header, or hidden</dd>
+        <dt>Link Offset</dt><dd>Header height, so jumps clear it</dd>
+        <dt>Swimmer</dt><dd>Six critters, or your own picture</dd>
+      </dl>
+    </div>
+  </div>
+
+  <h2>Where did my heading go?</h2>
+  <table class="trouble">
+    <thead><tr><th>You see</th><th>Probably because</th><th>Try this</th></tr></thead>
+    <tbody>
+      <tr><td>It's not in the menu</td><td>It's an H4 to H6, it's empty, or it's inside a skipped box</td><td>Make it H2 or H3; look for a ticked Skip</td></tr>
+      <tr><td>A module's headings are in the menu</td><td>The box around the module isn't skipped</td><td>In that box: <i>Skip it, and everything inside</i></td></tr>
+      <tr><td>Menu Text Looks Like This</td><td>The heading has a hand-typed ID</td><td>Set Menu text with the Wayfin button</td></tr>
+      <tr><td>A shared link lands at the top</td><td>The heading changed, and its link with it</td><td>Tick <b>Give every heading a permanent ID</b></td></tr>
+      <tr><td>My change doesn't show</td><td>The page is cached</td><td>System › Clear Cache, then reload</td></tr>
+    </tbody>
+  </table>
+
+
+  <div class="dark">
+    <figure><img src="img/hawke.jpg" alt="Hawke the goat"><figcaption>Hawke swims. Badly.</figcaption></figure>
+    <p><b>Things you didn't write.</b> Hover a heading and a hook appears: click it to copy a link to that spot. Each section read adds a follower to the swimmer, and the end of the page gets a flip or a happy hop. None of it touches your article. There's also a stowaway who answers to a name. We're not saying which.</p>
+    <figure><img src="img/tancho.jpg" alt="Tancho the horse"><figcaption>Tancho hops.</figcaption></figure>
+  </div>
+
+  <div class="foot">Wayfin Cheat Sheet: Writing Pages · Wayfin 1.4.1<img class="fish" src="img/wrasse.svg" alt=""><span class="r">Page <b>2</b> of 2</span></div>
+</section>
+</body>
+</html>
