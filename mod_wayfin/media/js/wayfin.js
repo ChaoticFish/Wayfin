@@ -1,4 +1,4 @@
-/*! Wayfin 1.4.0 | Chaotic Fish Design | GPL-2.0-or-later */
+/*! Wayfin 1.4.1 | Chaotic Fish Design | GPL-2.0-or-later */
 (() => {
   'use strict';
 

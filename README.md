@@ -4,7 +4,7 @@ A sticky "on this page" menu for Joomla, by **Chaotic Fish Design**.
 
 Wayfin reads the page's headings, builds a menu from them, highlights where the visitor is, and sends a small orange fish swimming along the rail to keep them company. An editor button sets what goes in the menu without typing attributes.
 
-- **Version:** 1.4.0
+- **Version:** 1.4.1
 - **Requires:** Joomla 5 and 6, PHP 8.2+
 - **Package:** `pkg_wayfin`, holding the site module `mod_wayfin` and the editor button `plg_editors-xtd_wayfin`
 - **Updates:** through Joomla's own updater, from the Chaotic Fish Design update server
@@ -16,7 +16,7 @@ Wayfin reads the page's headings, builds a menu from them, highlights where the 
 
 ## Install
 
-1. Install `pkg_wayfin-1.4.0.zip` from **System → Install → Extensions**. It installs the module and the editor button, and switches the button on. Sites with the 1.3.x module just install the package over it: settings and module positions stay.
+1. Install `pkg_wayfin-1.4.1.zip` from **System → Install → Extensions**. It installs the module and the editor button, and switches the button on. Sites with the 1.3.x module just install the package over it: settings and module positions stay.
 2. **Content → Site Modules → New → Wayfin**.
 3. Pick a module position beside your content (e.g. a right sidebar) and assign it to the pages you want.
 4. Check the **Advanced** tab (see *Making sticky actually stick* below).
@@ -78,7 +78,11 @@ To host it, upload the source's `mod_wayfin/demo/` and `mod_wayfin/media/` folde
 - The opening tag is previewed live. *Clear Wayfin settings* takes every `data-wayfin-*` attribute (and the `wayfin-ignore`/`wayfin-heed` classes) off the element.
 
 **Whole page**
-- **Page menu:** the menu Wayfin would build from this article with its default settings (h1–h3). Each row can be renamed or skipped; group rows (§) set the group label. Items inside a skipped block show as skipped and can't be switched on one by one.
+- **Page menu:** the menu Wayfin would build from this article with its default settings (h1–h3). Each row can be renamed or skipped. A key above the list explains the badges:
+  - **Group:** a group label; the items under it fold up in the menu. On its own row it's the section's `data-wayfin-separator`. Beside a heading badge (**Group H2**) the heading itself is the label, so renaming it renames the group.
+  - **Added:** a block added to the menu with Add (heed), not a heading.
+  - **H1–H3:** the heading level.
+  - Badges are only visual. Each field's screen-reader name says the same in words ("Menu text for H2 heading, used as a group label, “Use cases”"). Items inside a skipped block show as skipped and can't be switched on one by one.
 - **Heading check:** empty headings, IDs used more than once, skipped heading levels (h2 straight to h4) and more than one h1.
 - **Give every heading a permanent ID:** adds an `id` to headings without one (and replaces duplicate IDs on later copies), built the same way Wayfin builds them, so `#links` keep working when the heading text changes. Labels don't change: an ID that is just the heading's text in ID form labels from the text (see *Menu text* above).
 - *Apply* changes only the view that's showing.
@@ -223,7 +227,7 @@ Main classes: `.wf-panel`, `.wf-fold` (wraps each group's list), `.wf-time`, `.w
 ### Files
 
 ```
-wayfin/                                  source (wayfin-1.4.0-source.zip)
+wayfin/                                  source (wayfin-1.4.1-source.zip)
 ├── pkg_wayfin.xml                       package manifest, with the update server
 ├── script.php                           checks PHP 8.2+ and Joomla 5+, enables the button on first install
 ├── language/en-GB/pkg_wayfin.sys.ini
@@ -269,6 +273,12 @@ python3 build.py
 
 ---
 
+## Test checklist (1.4.1)
+
+- [ ] Whole page view: the key above the list shows Group, Added and H2 badges with their meaning. Rows read **Group**, **Group H2**, **Added** or **H2**; no § or ◆ left.
+- [ ] Screen reader (NVDA or VoiceOver): tab into a group heading's field. It announces "Menu text for H2 heading, used as a group label, …"; its Skip box says the same.
+- [ ] Rename a row: its badge gets a teal ring; the text stays readable.
+
 ## Test checklist (1.4.0)
 
 Package
@@ -294,6 +304,12 @@ Editor button
 ---
 
 ## Changelog
+
+### 1.4.1
+- Editor button, Whole page view: the § and ◆ symbols are now worded badges (**Group**, **Added**), with a key above the list explaining them and the heading levels.
+- Screen readers hear what each row is ("H2 heading, used as a group label") in the field and Skip box names, instead of only the item's text.
+- A changed row's badge gets a teal ring instead of white text on teal, which was too low in contrast.
+- Demo: explains that a heading whose ID is just its own words keeps its wording, and a new FAQ entry introduces the editor button.
 
 ### 1.4.0
 - **Now a package** (`pkg_wayfin`): the module plus a new editor button. Updates arrive through Joomla's updater from the Chaotic Fish Design update server.

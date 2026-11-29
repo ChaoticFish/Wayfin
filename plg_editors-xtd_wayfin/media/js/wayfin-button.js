@@ -1,4 +1,4 @@
-/*! Wayfin editor button 1.4.0 | Chaotic Fish Design | GPL-2.0-or-later */
+/*! Wayfin editor button 1.4.1 | Chaotic Fish Design | GPL-2.0-or-later */
 // Sets Wayfin's data attributes (label, ignore, heed, level, separator) without typing them,
 // previews the page menu, checks headings and can give headings permanent IDs.
 // Style: the shared CFD editor popup (claude/cfd-editor-popup-style.md), prefix wfp-.
@@ -41,8 +41,16 @@ const EN = {
   PAGE_HINT: 'The menu Wayfin builds from this article with its default settings. Rename or skip items here.',
   PAGE_EMPTY: 'No headings yet.',
   SKIP: 'Skip',
-  SKIP_ITEM: 'Skip “%s”',
-  RENAME_ITEM: 'Menu text for “%s”',
+  SKIP_ITEM: 'Skip %s “%s”',
+  RENAME_ITEM: 'Menu text for %s “%s”',
+  BADGE_GROUP: 'Group',
+  BADGE_ADDED: 'Added',
+  KEY_GROUP: 'A group label. The items under it fold up in the menu.',
+  KEY_ADDED: "A block added to the menu that isn't a heading.",
+  KEY_LEVEL: 'H1 to H3: the heading level.',
+  KIND_HEADING: 'H%s heading',
+  KIND_SEP: 'H%s heading, used as a group label,',
+  KIND_ADDED: 'added item, level %s,',
   INHERITED: 'Inside a skipped block',
   GROUP_ROW: 'Group label for “%s”',
   NO_ISSUES: 'No problems found.',
@@ -285,9 +293,15 @@ const CSS_TEXT = `.wfp{background:var(--bs-body-bg,#fff);border:1px solid var(--
 .wfp-row{align-items:center;display:flex;gap:.5rem;min-width:0}
 .wfp-row>input[type="text"]{flex:1;min-width:0}
 .wfp-row.is-skipped>input[type="text"]{opacity:.55}
-.wfp-row.wfp-changed .wfp-lvl{background:#05b5c3;color:#fff}
+.wfp-row.wfp-changed .wfp-lvl{box-shadow:0 0 0 2px #05b5c3}
+.wfp-row.wfp-changed>label::after{content:none}
 .wfp-lvl{background:var(--bs-tertiary-bg,#f1f3f5);border-radius:4px;flex:none;font-size:.75rem;font-weight:700;line-height:1.6;min-width:2.4em;padding:0 .3rem;text-align:center}
-.wfp-grp .wfp-lvl{background:none;border:1px solid var(--bs-border-color,#dee2e6)}
+.wfp-lvl--grp{background:none;border:1px solid var(--bs-border-color,#dee2e6)}
+.wfp-lvl--add{background:none;border:1px dashed var(--bs-border-color,#dee2e6)}
+.wfp-badges{display:flex;flex:none;gap:.25rem}
+.wfp-key{color:var(--bs-secondary-color,#6c757d);display:flex;flex-direction:column;font-size:.85em;gap:.3rem;list-style:none;margin:0;padding:.6rem .9rem 0}
+.wfp-key li{align-items:center;display:flex;gap:.5rem}
+.wfp-key .wfp-lvl{color:var(--bs-body-color,#212529)}
 .wfp-skip{align-items:center;display:flex;flex:none;font-size:.85em;gap:.3rem;margin:0}
 .wfp-skip input{margin:0}
 .wfp-issues{color:var(--bs-warning-text-emphasis,#664d03);display:flex;flex-direction:column;font-size:.9em;gap:.35rem;margin:0;padding:.9rem .9rem .9rem 2.2rem}
@@ -438,6 +452,15 @@ class WayfinPopup {
     this.pageView = pv;
     this.secMenu = this.section(t('SEC_MENU'), true);
     this.secMenu.append(make('p', `${P}-hint ${P}-pad`, null, t('PAGE_HINT')));
+    // Key to the badges, in words, so nothing depends on a symbol or a hover.
+    const key = make('ul', `${P}-key`);
+    [['Group', 'grp', 'KEY_GROUP'], ['Added', 'add', 'KEY_ADDED'], ['H2', '', 'KEY_LEVEL']].forEach(([b, mod, k]) => {
+      const li = make('li');
+      if (mod) li.append(make('span', `${P}-lvl ${P}-lvl--${mod}`, null, t(mod === 'grp' ? 'BADGE_GROUP' : 'BADGE_ADDED')), make('span', '', null, t(k)));
+      else li.append(make('span', `${P}-lvl`, { 'aria-hidden': 'true' }, b), make('span', '', null, t(k)));
+      key.append(li);
+    });
+    this.secMenu.append(key);
     this.menuList = make('ul', `${P}-list`);
     this.menuEmpty = make('p', `${P}-hint ${P}-ok`, null, t('PAGE_EMPTY'));
     this.secMenu.append(this.menuList, this.menuEmpty);
@@ -599,7 +622,9 @@ class WayfinPopup {
         const g = it.groupStart;
         const li = make('li', `${P}-row ${P}-grp`);
         const input = make('input', 'form-control form-control-sm', { type: 'text', value: g.el.getAttribute('data-wayfin-separator') || '', placeholder: g.def, 'aria-label': t('GROUP_ROW', g.el.getAttribute('data-wayfin-separator') || g.def || t('SEC_GROUP')) });
-        li.append(make('span', `${P}-lvl`, { 'aria-hidden': 'true' }, '§'), input);
+        const badges = make('span', `${P}-badges`, { 'aria-hidden': 'true' });
+        badges.append(make('span', `${P}-lvl ${P}-lvl--grp`, null, t('BADGE_GROUP')));
+        li.append(badges, input);
         this.menuList.append(li);
         this.rows.push({ kind: 'group', el: g.el, input, li, orig: input.value });
         input.addEventListener('input', () => this.refresh());
@@ -607,13 +632,20 @@ class WayfinPopup {
       const li = make('li', `${P}-row${it.skipped ? ' is-skipped' : ''}`);
       li.style.paddingLeft = `${(it.rank - minRank) * 1.1}rem`;
       const current = menuText(it.el);
-      const input = make('input', 'form-control form-control-sm', { type: 'text', value: current, placeholder: it.def, 'aria-label': t('RENAME_ITEM', current || it.def) });
-      const skipBox = make('input', 'form-check-input', { type: 'checkbox', 'aria-label': t('SKIP_ITEM', current || it.def) });
+      let kind = t('KIND_HEADING', it.rank);
+      if (it.heed) kind = t('KIND_ADDED', it.rank);
+      else if (it.isSep) kind = t('KIND_SEP', it.rank);
+      const input = make('input', 'form-control form-control-sm', { type: 'text', value: current, placeholder: it.def, 'aria-label': t('RENAME_ITEM', kind, current || it.def) });
+      const skipBox = make('input', 'form-check-input', { type: 'checkbox', 'aria-label': t('SKIP_ITEM', kind, current || it.def) });
       skipBox.checked = it.skipped;
       skipBox.disabled = it.inherited;
       const skipLabel = make('label', `${P}-skip`, { title: it.inherited ? t('INHERITED') : null });
       skipLabel.append(skipBox, make('span', '', { 'aria-hidden': 'true' }, t('SKIP')));
-      li.append(make('span', `${P}-lvl`, { 'aria-hidden': 'true', title: it.isSep ? t('SEC_GROUP') : null }, `${it.isSep ? '§' : ''}${it.heed ? '◆' : 'H'}${it.rank}`), input, skipLabel);
+      // The badges are for the eye; the input's label says the same in words.
+      const badges = make('span', `${P}-badges`, { 'aria-hidden': 'true' });
+      if (it.isSep) badges.append(make('span', `${P}-lvl ${P}-lvl--grp`, null, t('BADGE_GROUP')));
+      badges.append(it.heed ? make('span', `${P}-lvl ${P}-lvl--add`, null, t('BADGE_ADDED')) : make('span', `${P}-lvl`, null, `H${it.rank}`));
+      li.append(badges, input, skipLabel);
       this.menuList.append(li);
       const row = { kind: 'item', it, input, skipBox, li, orig: current, origSkip: it.skipped };
       this.rows.push(row);
