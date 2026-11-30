@@ -58,7 +58,7 @@ final class Wayfin extends CMSPlugin implements SubscriberInterface
             $wa->registerScript(
                 'editor-button.' . $this->_name,
                 'plg_editors-xtd_wayfin/wayfin-button.min.js',
-                ['version' => '1.4.1'],
+                ['version' => '1.4.2'],
                 ['type' => 'module'],
                 ['editors', 'joomla.dialog']
             );

@@ -9,6 +9,7 @@ The update-server step runs only when the cfd-updates folder is found:
 $CFD_UPDATES, else ../cfd-updates next to this folder.
 """
 
+import hashlib
 import json
 import os
 import re
@@ -101,8 +102,10 @@ def minify():
     print('✓ Minified wayfin.js, wayfin.css and wayfin-button.js')
 
 
-def zip_dir(src, dest, skip=()):
+def zip_dir(src, dest, skip=(), extra=()):
     with zipfile.ZipFile(dest, 'w', zipfile.ZIP_DEFLATED) as z:
+        for f in extra:
+            z.write(f, f.name)
         for p in sorted(src.rglob('*')):
             rel = p.relative_to(src)
             if p.is_dir() or any(rel.parts[0] == s for s in skip) or p.name in ('.DS_Store',):
@@ -110,19 +113,51 @@ def zip_dir(src, dest, skip=()):
             z.write(p, rel.as_posix())
 
 
+def check_stray():
+    """Stop if anything outside the expected file types sits in the extension folders."""
+    ok = {'.php', '.xml', '.ini', '.js', '.css', '.json', '.svg', '.html'}
+    stray = [str(p.relative_to(ROOT)) for d in (MOD, PLG) for p in d.rglob('*')
+             if p.is_file() and p.suffix not in ok]
+    if stray:
+        fail('Unexpected files would be zipped:\n  ' + '\n  '.join(stray))
+
+
+def fill_expected(members):
+    """script.php for the install zip: the expected-files list filled with SHA-256 hashes."""
+    entries = []
+    for name, path in members:
+        data = path.read_bytes()
+        if not name.endswith('.zip'):
+            data = data.replace(b'\r\n', b'\n')
+        entries.append(f"'{name}' => '{hashlib.sha256(data).hexdigest()}'")
+    src = (ROOT / 'script.php').read_text(encoding='utf-8')
+    if src.count('/*EXPECTED*/') != 1:
+        fail('script.php needs exactly one /*EXPECTED*/ placeholder.')
+    pad = '\n' + ' ' * 20
+    return src.replace('/*EXPECTED*/', pad + (',' + pad).join(entries) + ',\n' + ' ' * 16)
+
+
 def build_zips(version):
     DIST.mkdir(exist_ok=True)
     stage = DIST / 'packages'
     stage.mkdir(exist_ok=True)
-    zip_dir(MOD, stage / 'mod_wayfin.zip', skip=('demo',))
-    zip_dir(PLG, stage / 'plg_editors-xtd_wayfin.zip')
+    lic = ROOT / 'LICENSE.txt'
+    zip_dir(MOD, stage / 'mod_wayfin.zip', skip=('demo',), extra=(lic,))
+    zip_dir(PLG, stage / 'plg_editors-xtd_wayfin.zip', extra=(lic,))
+    # Everything in the install zip except script.php: (path in zip, file on disk).
+    members = [
+        ('pkg_wayfin.xml', ROOT / 'pkg_wayfin.xml'),
+        ('LICENSE.txt', lic),
+        ('README.md', ROOT / 'README.md'),
+        ('language/en-GB/pkg_wayfin.sys.ini', ROOT / 'language/en-GB/pkg_wayfin.sys.ini'),
+        ('packages/mod_wayfin.zip', stage / 'mod_wayfin.zip'),
+        ('packages/plg_editors-xtd_wayfin.zip', stage / 'plg_editors-xtd_wayfin.zip'),
+    ]
     pkg = DIST / f'pkg_wayfin-{version}.zip'
     with zipfile.ZipFile(pkg, 'w', zipfile.ZIP_DEFLATED) as z:
-        z.write(ROOT / 'pkg_wayfin.xml', 'pkg_wayfin.xml')
-        z.write(ROOT / 'script.php', 'script.php')
-        z.write(ROOT / 'language/en-GB/pkg_wayfin.sys.ini', 'language/en-GB/pkg_wayfin.sys.ini')
-        z.write(stage / 'mod_wayfin.zip', 'packages/mod_wayfin.zip')
-        z.write(stage / 'plg_editors-xtd_wayfin.zip', 'packages/plg_editors-xtd_wayfin.zip')
+        for name, path in members:
+            z.write(path, name)
+        z.writestr('script.php', fill_expected(members))
     for f in stage.iterdir():
         f.unlink()
     stage.rmdir()
@@ -157,6 +192,7 @@ def main():
     print('✓ CSS properties in order')
     if '--no-min' not in sys.argv:
         minify()
+    check_stray()
     pkg, src = build_zips(version)
     size = pkg.stat().st_size
     print(f'✓ {pkg.relative_to(ROOT)}  ({size / 1024:.1f} KB)')

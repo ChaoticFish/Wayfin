@@ -1,4 +1,4 @@
-/*! Wayfin editor button 1.4.1 | Chaotic Fish Design | GPL-2.0-or-later */
+/*! Wayfin editor button 1.4.2 | Chaotic Fish Design | GPL-2.0-or-later */
 // Sets Wayfin's data attributes (label, ignore, heed, level, separator) without typing them,
 // previews the page menu, checks headings and can give headings permanent IDs.
 // Style: the shared CFD editor popup (claude/cfd-editor-popup-style.md), prefix wfp-.
@@ -561,7 +561,8 @@ class WayfinPopup {
     if (!none) this.pickTarget(this.pick);
 
     this.buildPage();
-    if (none) this.setView(this.tiny ? 'element' : 'page');
+    // Always through setView, so the pressed tab also gets Bootstrap's .active look.
+    this.setView(none && !this.tiny ? 'page' : 'element');
     this.refresh();
     this.dlg.showModal();
   }

@@ -28,6 +28,12 @@ return new class () implements ServiceProviderInterface {
                 private const MIN_PHP = '8.2.0';
                 private const MIN_JOOMLA = '5.0.0';
 
+                /**
+                 * SHA-256 of every file in the install zip except this one, filled in by build.py
+                 * (text files hashed with CRLF turned into LF). Empty in the source, which skips the check.
+                 */
+                private $expected = array(/*EXPECTED*/);
+
                 public function __construct(private AdministratorApplication $app, private DatabaseInterface $db)
                 {
                 }
@@ -69,7 +75,56 @@ return new class () implements ServiceProviderInterface {
                         return false;
                     }
 
+                    $bad = $this->checkFiles($adapter);
+
+                    if ($bad) {
+                        $this->app->enqueueMessage(Text::sprintf('PKG_WAYFIN_FILES_BAD', implode(', ', $bad)), 'error');
+
+                        return false;
+                    }
+
                     return true;
+                }
+
+                /**
+                 * Compares the unpacked install zip with the list build.py wrote.
+                 *
+                 * @return  string[]  Missing or changed files, e.g. "packages/mod_wayfin.zip (changed)"
+                 */
+                private function checkFiles(InstallerAdapter $adapter): array
+                {
+                    if (!$this->expected) {
+                        return [];
+                    }
+
+                    $root = (string) $adapter->getParent()->getPath('source');
+
+                    if ($root === '' || !is_dir($root)) {
+                        $root = __DIR__;
+                    }
+
+                    $bad = [];
+
+                    foreach ($this->expected as $file => $hash) {
+                        $path = $root . '/' . $file;
+
+                        if (!is_file($path)) {
+                            $bad[] = Text::sprintf('PKG_WAYFIN_FILE_MISSING', $file);
+                            continue;
+                        }
+
+                        $data = (string) file_get_contents($path);
+
+                        if (!str_ends_with($file, '.zip')) {
+                            $data = str_replace("\r\n", "\n", $data);
+                        }
+
+                        if (!hash_equals($hash, hash('sha256', $data))) {
+                            $bad[] = Text::sprintf('PKG_WAYFIN_FILE_CHANGED', $file);
+                        }
+                    }
+
+                    return $bad;
                 }
 
                 public function postflight(string $type, InstallerAdapter $adapter): bool

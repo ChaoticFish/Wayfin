@@ -4,7 +4,7 @@ A sticky "on this page" menu for Joomla, by **Chaotic Fish Design**.
 
 Wayfin reads the page's headings, builds a menu from them, highlights where the visitor is, and sends a small orange fish swimming along the rail to keep them company. An editor button sets what goes in the menu without typing attributes.
 
-- **Version:** 1.4.1
+- **Version:** 1.4.2
 - **Requires:** Joomla 5 and 6, PHP 8.2+
 - **Package:** `pkg_wayfin`, holding the site module `mod_wayfin` and the editor button `plg_editors-xtd_wayfin`
 - **Updates:** through Joomla's own updater, from the Chaotic Fish Design update server
@@ -16,7 +16,7 @@ Wayfin reads the page's headings, builds a menu from them, highlights where the 
 
 ## Install
 
-1. Install `pkg_wayfin-1.4.1.zip` from **System → Install → Extensions**. It installs the module and the editor button, and switches the button on. Sites with the 1.3.x module just install the package over it: settings and module positions stay.
+1. Install `pkg_wayfin-1.4.2.zip` from **System → Install → Extensions**. It installs the module and the editor button, and switches the button on. Sites with the 1.3.x module just install the package over it: settings and module positions stay. The installer first checks the zip is complete and unchanged; if a file is missing or altered it installs nothing and names the file.
 2. **Content → Site Modules → New → Wayfin**.
 3. Pick a module position beside your content (e.g. a right sidebar) and assign it to the pages you want.
 4. Check the **Advanced** tab (see *Making sticky actually stick* below).
@@ -38,7 +38,7 @@ To host it, upload the source's `mod_wayfin/demo/` and `mod_wayfin/media/` folde
    - **Always heading text**: ignores IDs for labels.
    - *Hyphens Become Spaces* (default on) treats `ship-it` like `ship_it`.
    - *Trim End Punctuation* (default: periods, colons, commas) drops trailing punctuation, so `Under the hood.` → **Under the hood**. *All* also drops `?` and `!`; *Off* leaves text alone.
-   - `data-wayfin-label="FAQ & Odd Bits"` on a heading overrides everything and is never trimmed. Use it for acronyms, since `faq` would otherwise become **Faq**.
+   - `data-wayfin-label="FAQ & Odd Bits"` on a heading overrides everything and is never trimmed. Use it for acronyms in hand-typed IDs: `<h2 id="faq">Questions</h2>` would show **Faq**. (`<h2 id="faq">FAQ</h2>` already shows **FAQ**, because its ID is just its own text.)
 5. **Separators.** A `<section>` containing at least *Separator Threshold* headings (default **3**, i.e. more than 2) gets a separator:
    - If the section has an `id`, the ID becomes the label (same conversion as above).
    - If not, the section's highest-level heading (first `h1`, else first `h2`, …) becomes the separator instead of a link.
@@ -170,7 +170,9 @@ Everything here lives only in the visitor's own browser (`localStorage`, one ent
 1. **Advanced → Module Style → `none`** so Wayfin sits directly in the position's column. Sidebar columns in a flex row stretch to full height, so this usually just works.
 2. Fill in **Stick Wrapper** with a selector for the wrapper that should stick (e.g. `.t4-module`). Wayfin finds the nearest matching ancestor and makes that sticky instead.
 
-**My guess, not verified against your T4 markup:** option 1 should be enough in a standard T4 sidebar. If it still doesn't stick, the usual cause is an ancestor with `overflow: hidden`, which kills sticky entirely. Switch to **Fixed** placement in that case.
+**On a T4 site,** **Fixed to window edge** works with no extra settings: put the module in any position and leave the module chrome as the template sets it. That's how Wayfin runs on the Chaotic Fish Design and Chaotic Serendipity sites. Fixed doesn't depend on the column's height, so none of the above applies to it.
+
+If Sticky still won't stick after both fixes, the usual cause is an ancestor with `overflow: hidden`, which stops `position: sticky` working at all. Switch to Fixed in that case.
 
 ---
 
@@ -227,9 +229,11 @@ Main classes: `.wf-panel`, `.wf-fold` (wraps each group's list), `.wf-time`, `.w
 ### Files
 
 ```
-wayfin/                                  source (wayfin-1.4.1-source.zip)
+wayfin/                                  source (wayfin-1.4.2-source.zip)
 ├── pkg_wayfin.xml                       package manifest, with the update server
-├── script.php                           checks PHP 8.2+ and Joomla 5+, enables the button on first install
+├── script.php                           checks PHP 8.2+, Joomla 5+ and the zip's files; enables the button on first install
+├── LICENSE.txt                          GPL v2; also copied into each child zip
+├── .gitignore
 ├── language/en-GB/pkg_wayfin.sys.ini
 ├── mod_wayfin/
 │   ├── mod_wayfin.xml
@@ -262,10 +266,11 @@ wayfin/                                  source (wayfin-1.4.1-source.zip)
 python3 build.py
 ```
 
+0. Stops if anything other than PHP, XML, INI, JS, CSS, JSON, SVG or HTML sits in the module or plugin folders (stray screenshots, say).
 1. Checks the version is the same in all eight places (the three manifests, the module's `joomla.asset.json`, the JS and CSS headers, the button's asset version) and that this README has a changelog entry for it. Stops if not.
 2. Checks CSS properties are in alphabetical order in every minified rule.
 3. Minifies `wayfin.js`, `wayfin.css` and `wayfin-button.js` (terser and csso through `npx`, so it needs Node).
-4. Builds `dist/pkg_wayfin-<version>.zip` (the demo isn't in it) and `dist/wayfin-<version>-source.zip`.
+4. Builds `dist/pkg_wayfin-<version>.zip` (the demo isn't in it) and `dist/wayfin-<version>-source.zip`. The install zip carries `LICENSE.txt` (also inside both child zips) and this README. Its copy of `script.php` gets the SHA-256 of every other file in the zip written into `$expected` (text files hashed with CRLF turned into LF; the child zips hashed as they are). The source copy keeps the empty `/*EXPECTED*/` placeholder, which skips the check.
 5. If the `cfd-updates` folder is found (`$CFD_UPDATES`, else `../cfd-updates`), runs `cfd_update.release('pkg_wayfin', zip)` to write the update-server files. Otherwise it says it skipped that.
 6. Prints the zip size and requirements for the Tools page.
 
@@ -273,11 +278,21 @@ python3 build.py
 
 ---
 
+## Test checklist (1.4.2)
+
+- [ ] Install `pkg_wayfin-1.4.2.zip` over 1.4.1: installs, both extensions show 1.4.2.
+- [ ] Edit one character in `README.md` inside a copy of the zip, then install it: nothing installs, and the error names `README.md`. Same with `packages/mod_wayfin.zip` deleted: the error says it's missing.
+- [ ] The install zip has `LICENSE.txt` and `README.md` at its root, and `LICENSE.txt` inside both child zips.
+- [ ] Open the Wayfin button with the cursor in a heading: **This element** shows as pressed.
+- [ ] Module → Labels & Separators → *Menu Text*: the help mentions IDs made of the heading's own words.
+
 ## Test checklist (1.4.1)
 
 - [ ] Whole page view: the key above the list shows Group, Added and H2 badges with their meaning. Rows read **Group**, **Group H2**, **Added** or **H2**; no § or ◆ left.
 - [ ] Screen reader (NVDA or VoiceOver): tab into a group heading's field. It announces "Menu text for H2 heading, used as a group label, …"; its Skip box says the same.
 - [ ] Rename a row: its badge gets a teal ring; the text stays readable.
+- [ ] Open the button with the cursor in a heading: **This element** shows as pressed.
+- [ ] Module → Labels & Separators → *Menu Text*: the help mentions IDs made of the heading's own words.
 
 ## Test checklist (1.4.0)
 
@@ -305,11 +320,22 @@ Editor button
 
 ## Changelog
 
+### 1.4.2
+- **Install check:** the installer compares every file in the zip with the list written at build time. A missing or changed file stops the install, and the message names it.
+- `LICENSE.txt` (GPL v2) now ships in the install zip and inside the module and plugin zips; `mod_wayfin.xml` already pointed to it.
+- `README.md` now ships in the install zip, not only the source zip.
+- Fix, meant for 1.4.1 but missing from its published build: the editor button's popup opened on *This element* without showing that view's button as pressed.
+- Fix, meant for 1.4.1 but missing from its published build: the module's *Menu Text* help now says that an ID made of the heading's own words uses the text.
+- README: T4 note now says what actually happens (Fixed placement needs no extra settings), and the `faq` → **Faq** limit now applies only to hand-typed IDs that differ from the heading text.
+- `build.py`: stops if stray files sit in the extension folders, and leaves `.git` and `.gitignore` out of the source zip.
+
 ### 1.4.1
 - Editor button, Whole page view: the § and ◆ symbols are now worded badges (**Group**, **Added**), with a key above the list explaining them and the heading levels.
 - Screen readers hear what each row is ("H2 heading, used as a group label") in the field and Skip box names, instead of only the item's text.
 - A changed row's badge gets a teal ring instead of white text on teal, which was too low in contrast.
 - Demo: explains that a heading whose ID is just its own words keeps its wording, and a new FAQ entry introduces the editor button.
+- Fix: the editor button's popup opened on This element without showing that view's button as pressed (screen readers were told; the highlight was missing).
+- The module's *Menu Text* setting help now says that an ID made of the heading's own words uses the text.
 
 ### 1.4.0
 - **Now a package** (`pkg_wayfin`): the module plus a new editor button. Updates arrive through Joomla's updater from the Chaotic Fish Design update server.
@@ -406,4 +432,4 @@ if (document.querySelector('[data-a11y-toggle="readaloud"][aria-pressed="true"]'
 
 - Without JavaScript there is no menu (the wrapper is empty). Headings and their anchors still work.
 - At the very bottom of a page, short final sections can't scroll up to the offset line. Wayfin highlights the last heading there, unless the visitor just jumped to a different visible one.
-- Labels from IDs capitalize the first letter of each word and leave the rest alone, so `FAQ_list` → **FAQ List** but `faq` → **Faq**. Use `data-wayfin-label` for those.
+- Labels from hand-typed IDs capitalize the first letter of each word and leave the rest alone, so `FAQ_list` → **FAQ List** but `<h2 id="faq">Questions</h2>` → **Faq**. Use `data-wayfin-label` (or the editor button's *Menu text*) for those. An ID that is just the heading's own text, like `<h2 id="faq">FAQ</h2>`, labels from the text, so it shows **FAQ**.

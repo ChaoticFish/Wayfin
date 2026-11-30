@@ -6,7 +6,7 @@
 	<copyright>(C) 2026 Chaotic Fish Design</copyright>
 	<license>GNU General Public License version 2 or later; see LICENSE.txt</license>
 	<authorUrl>https://chaoticfishdesign.com</authorUrl>
-	<version>1.4.1</version>
+	<version>1.4.2</version>
 	<description>MOD_WAYFIN_XML_DESCRIPTION</description>
 	<namespace path="src">ChaoticFishDesign\Module\Wayfin</namespace>
 
