@@ -1,4 +1,4 @@
-/*! Wayfin 1.4.2 | Chaotic Fish Design | GPL-2.0-or-later */
+/*! Wayfin 1.4.3 | Chaotic Fish Design | GPL-2.0-or-later */
 /* Tokens fall back to the CFD palette when the site's --cf-* variables aren't loaded, so the module works on any template. */
 
 /*=== Tokens & wrapper ===*/
@@ -103,15 +103,19 @@
 .wf-check{color:var(--wf-accent-text);display:inline-block;height:.9em;margin-left:.35em;vertical-align:-.05em;width:.9em;}
 .wf-sep{border-radius:4px;color:var(--wf-accent-text);display:block;font-family:var(--wf-mono);font-size:1rem;font-weight:700;letter-spacing:.04em;margin:1.1rem 0 .35rem;padding:0 .5rem;text-decoration:none;text-transform:uppercase;transition:color .2s ease;}
 .wf-sep:hover,.wf-sep:focus-visible,.wf-sep:active{color:var(--wf-hover);}
-.wf-group:first-child .wf-sep{margin-top:0;}
-.wf-group.is-current .wf-sep{color:var(--wf-fg);}
+.wf-group:first-child>.wf-sep{margin-top:0;}
+.wf-group.is-current>.wf-sep{color:var(--wf-fg);}
+.wf-g1>.wf-sep{padding-left:1.5rem;}
+.wf-g2>.wf-sep{padding-left:2.5rem;}
+.wf-sublist .wf-sep{letter-spacing:.02em;margin-top:.75rem;}
 .wf-group + .wf-item,.wf-group + .wf-group{border-top:1px solid var(--wf-line);margin-top:.75rem;padding-top:.75rem;}
-.wf-group + .wf-group .wf-sep{margin-top:0;}
+.wf-group + .wf-group>.wf-sep{margin-top:0;}
 .wf-fold{display:grid;grid-template-rows:1fr;transition:grid-template-rows .3s ease;}
 .wf-fold>.wf-sublist{min-height:0;overflow:hidden;}
 .wayfin--fold .wf-group:not(.is-current) .wf-fold{grid-template-rows:0fr;}
 .wayfin--fold .wf-group:not(.is-current) .wf-sublist{transition:visibility 0s .3s;visibility:hidden;}
-.wayfin--fold .wf-group:not(.is-current) .wf-sep{margin-bottom:0;}
+.wayfin--fold .wf-group:not(.is-current) .wf-sublist .wf-item::before,.wayfin--fold .wf-group:not(.is-current) .wf-sublist .wf-sep::before{display:none;}
+.wayfin--fold .wf-group:not(.is-current)>.wf-sep{margin-bottom:0;}
 .wf-time{color:var(--wf-muted);font-size:1rem;margin:1rem 0 0;padding:0 .5rem;}
 
 /*=== Hint & Surface ===*/

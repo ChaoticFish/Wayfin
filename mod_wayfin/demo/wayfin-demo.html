@@ -217,6 +217,7 @@ main section:first-of-type h2{margin-top:0;}
         <button type="button" data-preset="species=horse&amp;theme=ink">Sanctuary</button>
         <button type="button" data-preset="rail=lateral&amp;theme=bare&amp;species=shark">Minimal</button>
         <button type="button" data-preset="species=puffer&amp;side=left&amp;anim=left">Party</button>
+        <button type="button" data-preset="wording=plain&amp;anim=none&amp;bubbles=0&amp;school=0&amp;ping=0&amp;sound=0&amp;stagger=0">No sparkle</button>
       </div>
     </fieldset>
     <fieldset>
@@ -269,6 +270,12 @@ main section:first-of-type h2{margin-top:0;}
             <option value="none">No animation</option>
           </select>
         </label>
+        <label>Wording
+          <select name="wording">
+            <option value="playful">Playful</option>
+            <option value="plain">Plain</option>
+          </select>
+        </label>
       </div>
     </fieldset>
     <fieldset>
@@ -315,6 +322,7 @@ main section:first-of-type h2{margin-top:0;}
     side: pick('side', ['right', 'left'], 'right'),
     mode: pick('mode', ['sticky', 'fixed'], 'sticky'),
     anim: pick('anim', ['right', 'left', 'top', 'bottom', 'none'], 'right'),
+    wording: pick('wording', ['playful', 'plain'], 'playful'),
     accent: /^#[0-9a-f]{6}$/i.test(q.get('accent') || '') ? q.get('accent') : '#f77605'
   };
   ['progress', 'fold', 'bubbles', 'school', 'ping', 'sound', 'reads', 'resume', 'time', 'hooks', 'keys', 'stagger', 'quit', 'min'].forEach(function (k) { s[k] = on(k); });
@@ -330,7 +338,15 @@ main section:first-of-type h2{margin-top:0;}
     offset: 96, stickyTop: 96, rail: s.rail, mode: s.mode, species: s.species, progress: s.progress,
     fold: s.fold, bubbles: s.bubbles, school: s.school, ping: s.ping, pingSound: s.sound,
     readMarks: s.reads, resume: s.resume, timeLeft: s.time, copyLink: s.hooks, keys: s.keys, keyHint: s.keys,
-    quitSchool: s.quit, minimize: s.min
+    quitSchool: s.quit, minimize: s.min,
+    /* The module's Plain wording style (Wording tab). */
+    i18n: s.wording === 'plain' ? {
+      toast: 'Link copied.', toastFail: "Couldn't copy the link.", surface: 'Back to top',
+      hint: 'Press %s or %s to move between sections', timeLeft: 'About %s min left', timeLess: 'Less than a minute left',
+      timeDone: 'End of page.', welcome: 'Welcome back. You were reading %s.', resume: 'Go there',
+      quit: 'Reset progress', quitLabel: "Reset progress: forget the sections you've read and your place on this page",
+      quitDone: 'Progress reset.'
+    } : {}
   }));
 
   var layout = document.getElementById('demo-layout');
@@ -363,7 +379,7 @@ main section:first-of-type h2{margin-top:0;}
     Array.prototype.forEach.call(form.elements, function (f) {
       if (!f.name) return;
       if (f.type === 'checkbox') { if (!f.checked) p.set(f.name, '0'); }
-      else if (f.value !== { species: 'fish', theme: 'cream', rail: 'full', side: 'right', mode: 'sticky', anim: 'right', accent: '#f77605' }[f.name]) p.set(f.name, f.value);
+      else if (f.value !== { species: 'fish', theme: 'cream', rail: 'full', side: 'right', mode: 'sticky', anim: 'right', wording: 'playful', accent: '#f77605' }[f.name]) p.set(f.name, f.value);
     });
     go(p);
   });

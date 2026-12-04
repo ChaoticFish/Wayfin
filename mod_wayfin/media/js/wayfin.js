@@ -1,4 +1,4 @@
-/*! Wayfin 1.4.2 | Chaotic Fish Design | GPL-2.0-or-later */
+/*! Wayfin 1.4.3 | Chaotic Fish Design | GPL-2.0-or-later */
 (() => {
   'use strict';
 
@@ -67,6 +67,9 @@
       wrasseOut: 'The wrasse swims home.',
     },
   };
+
+  // Groups nest up to this many levels; deeper separators join the deepest one.
+  const MAX_GROUP_DEPTH = 3;
 
   const SPECIES = {
     fish: '<svg viewBox="0 0 32 20"><path class="wf-tail" d="M10 10 1.5 3.5 3.5 10 1.5 16.5Z"/><path class="wf-fin" d="M16 4.2 19.5 1 22 4.6Z"/><ellipse class="wf-body" cx="19" cy="10" rx="11" ry="7"/><circle class="wf-eye" cx="25" cy="8.2" r="1.6"/></svg>',
@@ -349,7 +352,7 @@
       if (!a || !this.list.contains(a)) return;
       const isSep = a.classList.contains('wf-sep');
       const it = isSep
-        ? ((this.track.find((t) => t.group && t.group.sep === a) || {}).group || {}).first
+        ? ((this.groups || []).find((g) => g.sep === a) || {}).first
         : this.track.find((t) => t.link === a);
       if (!it) return;
       e.preventDefault();
@@ -451,31 +454,70 @@
 
     group(items) {
       const c = this.cfg;
-      const bySection = new Map();
       const inRoot = (el) => el && el !== this.root && this.root.contains(el);
+      const groups = new Map();
+      const groupFor = (el, parent) => {
+        if (!groups.has(el)) {
+          groups.set(el, {
+            el, parent, depth: parent ? parent.depth + 1 : 0, label: '', items: [], all: [],
+            li: null, ol: null, sep: null, first: null, firstIdx: -1,
+          });
+        }
+        return groups.get(el);
+      };
+      const bySection = new Map();
       items.forEach((it) => {
-        // An explicit data-wayfin-separator on any wrapper wins over nested
-        // sections, so module output (e.g. Unfolder's own <section>) can be
-        // labelled from the page around it.
-        const marked = it.h.closest('[data-wayfin-separator]');
-        const s = inRoot(marked) ? marked : it.h.closest('section');
+        // Every data-wayfin-separator around the item, outermost first. They nest up to
+        // MAX_GROUP_DEPTH levels; anything deeper joins the deepest level. An explicit
+        // separator wins over sections inside it, so module output (e.g. Unfolder's own
+        // <section>) can be labelled from the page around it.
+        const marks = [];
+        for (let el = it.h.closest('[data-wayfin-separator]'); inRoot(el); el = el.parentElement.closest('[data-wayfin-separator]')) {
+          marks.unshift(el);
+          if (!el.parentElement) break;
+        }
+        if (marks.length) {
+          let g = null;
+          marks.slice(0, MAX_GROUP_DEPTH).forEach((el) => { g = groupFor(el, g); });
+          g.items.push(it);
+          it.group = g;
+          return;
+        }
+        const s = it.h.closest('section');
         if (!inRoot(s)) return;
         if (!bySection.has(s)) bySection.set(s, []);
         bySection.get(s).push(it);
       });
+      // A plain <section> only groups when it holds enough items.
       bySection.forEach((list, s) => {
-        if (!s.dataset.wayfinSeparator && list.length < c.sepMin) return;
-        const g = { label: '', li: null, ol: null, sep: null, first: null };
-        if (s.dataset.wayfinSeparator) g.label = s.dataset.wayfinSeparator;
+        if (list.length < c.sepMin) return;
+        const g = groupFor(s, null);
+        g.items = list;
+        list.forEach((it) => { it.group = g; });
+      });
+      groups.forEach((g) => {
+        const s = g.el;
+        if (s.dataset.wayfinSeparator) g.label = s.dataset.wayfinSeparator.trim();
         else if (s.id) g.label = trimEnd(labelFromId(s.id, c.hyphens), c.trim);
-        if (!g.label) {
-          const top = Math.min(...list.map((it) => it.rank));
-          const lead = list.find((it) => it.rank === top);
+        if (!g.label && g.items.length) {
+          // No label: the group's own top heading becomes its separator.
+          const top = Math.min(...g.items.map((it) => it.rank));
+          const lead = g.items.find((it) => it.rank === top);
           lead.isSep = true;
           g.label = lead.label;
         }
-        list.forEach((it) => { it.group = g; });
       });
+      // Every item also belongs to the groups around its own.
+      items.forEach((it) => {
+        for (let g = it.group; g; g = g.parent) g.all.push(it);
+      });
+    }
+
+    // The item's groups, outermost first.
+    static chain(it) {
+      const out = [];
+      for (let g = it.group; g; g = g.parent) out.unshift(g);
+      return out;
     }
 
     /*=== Building ===*/
@@ -549,7 +591,8 @@
       this.group(items);
       // Indent relative to the levels actually on the page, so h2 is top level when there's no h1.
       const ranks = [...new Set(items.map((it) => it.rank))].sort();
-      items.forEach((it) => { it.depth = ranks.indexOf(it.rank); });
+      // Items in a nested group are indented at least as far as that group's label.
+      items.forEach((it) => { it.depth = Math.min(2, Math.max(ranks.indexOf(it.rank), it.group ? it.group.depth : 0)); });
 
       const nav = make('nav', 'wayfin__nav', { 'aria-label': c.i18n.nav });
       const panelId = `${this.uid}-panel`;
@@ -573,28 +616,36 @@
       let n = 0;
       const stagger = (el) => el.style.setProperty('--i', Math.min(n++, 14));
 
+      // Groups open and close in page order, so a nested group sits at its own place
+      // inside its parent instead of after it.
+      const open = [];
+      this.groups = [];
       items.forEach((it) => {
-        let parent = this.list;
-        if (it.group) {
-          const g = it.group;
-          if (!g.li) {
-            g.li = make('li', 'wf-group');
-            g.first = it;
-            g.sep = make('a', 'wf-sep wf-st', { id: `${this.uid}-g${n}`, href: `#${it.id}` });
-            g.sep.append(make('span', 'wf-text'));
-            g.sep.firstChild.textContent = g.label;
-            stagger(g.sep);
-            g.ol = make('ol', 'wf-sublist', { 'aria-labelledby': g.sep.id });
-            const fold = make('div', 'wf-fold');
-            fold.append(g.ol);
-            g.li.append(g.sep, fold);
-            this.list.append(g.li);
-          }
-          parent = g.ol;
-          if (it.isSep) {
-            this.track.push(it);
-            return;
-          }
+        const chain = Wayfin.chain(it);
+        let keep = 0;
+        while (keep < open.length && keep < chain.length && open[keep] === chain[keep]) keep += 1;
+        open.length = keep;
+        chain.slice(keep).forEach((g) => {
+          if (g.li) return; // already drawn (can't happen with real nesting, but be safe)
+          const host = open.length ? open[open.length - 1].ol : this.list;
+          g.li = make('li', `wf-group wf-g${g.depth}`);
+          g.first = it;
+          g.sep = make('a', 'wf-sep wf-st', { id: `${this.uid}-g${n}`, href: `#${it.id}` });
+          g.sep.append(make('span', 'wf-text'));
+          g.sep.firstChild.textContent = g.label;
+          stagger(g.sep);
+          g.ol = make('ol', 'wf-sublist', { 'aria-labelledby': g.sep.id });
+          const fold = make('div', 'wf-fold');
+          fold.append(g.ol);
+          g.li.append(g.sep, fold);
+          host.append(g.li);
+          this.groups.push(g);
+          open.push(g);
+        });
+        const parent = open.length ? open[open.length - 1].ol : this.list;
+        if (it.isSep) {
+          this.track.push(it);
+          return;
         }
         const li = make('li', `wf-item wf-item--${it.level} wf-d${it.depth}${it.heed ? ' wf-item--heed' : ''} wf-st`);
         stagger(li);
@@ -607,6 +658,7 @@
         it.link = a;
         this.track.push(it);
       });
+      this.groups.forEach((g) => { g.firstIdx = this.track.indexOf(g.first); });
 
       this.trackEl.append(this.rail, this.list);
       this.minBtn = null;
@@ -867,14 +919,16 @@
     }
 
     /*=== Layout ===*/
-    animateMeasure() {
+    animateMeasure(done) {
       const end = performance.now() + 380;
+      cancelAnimationFrame(this.foldRaf);
       const loop = () => {
         this.measure();
         this.update(false);
-        if (performance.now() < end) requestAnimationFrame(loop);
+        if (performance.now() < end) this.foldRaf = requestAnimationFrame(loop);
+        else if (done) done();
       };
-      requestAnimationFrame(loop);
+      this.foldRaf = requestAnimationFrame(loop);
     }
 
     offset() {
@@ -932,10 +986,21 @@
       }
       const top = this.trackEl.getBoundingClientRect().top;
       this.ys = this.track.map((it) => {
-        const r = (it.link || it.group.sep).getBoundingClientRect();
+        const r = this.anchor(it).getBoundingClientRect();
         return r.top - top + r.height / 2;
       });
       this.railH = this.trackEl.offsetHeight;
+    }
+
+    // Where an item shows in the menu: its own link, or, while its group is folded away,
+    // the label of the outermost folded group around it. Measuring a folded link would
+    // place the swimmer and progress below the visible menu.
+    anchor(it) {
+      if (this.cfg.fold) {
+        const folded = Wayfin.chain(it).find((g) => !g.li.classList.contains('is-current'));
+        if (folded) return folded.sep;
+      }
+      return it.link || it.group.sep;
     }
 
     relayout() {
@@ -1140,7 +1205,6 @@
       const cur = this.track[idx] || null;
       this.track.forEach((it, i) => {
         const passed = i < idx;
-        if (it.group && it.group.first === it) it.group.sep.classList.toggle('is-passed', i <= idx);
         if (!it.link) return;
         const on = i === idx;
         it.link.classList.toggle('is-active', on);
@@ -1151,16 +1215,22 @@
           it.link.style.removeProperty('--wf-p');
         }
       });
-      this.list.querySelectorAll('.wf-group').forEach((g) => g.classList.remove('is-current'));
-      if (cur && cur.group) cur.group.li.classList.add('is-current');
+      const current = cur ? Wayfin.chain(cur) : [];
+      (this.groups || []).forEach((grp) => {
+        grp.sep.classList.toggle('is-passed', grp.firstIdx > -1 && grp.firstIdx <= idx);
+        grp.li.classList.toggle('is-current', current.includes(grp));
+      });
       const g = cur ? cur.group : null;
+      const show = () => { if (cur && !this.compact) this.reveal(cur.link || cur.group.sep); };
       if (this.cfg.fold && g !== this.curGroup) {
-        this.animateMeasure();
+        // Scroll the panel once the fold has finished, not halfway through it.
         this.curGroup = g;
+        this.animateMeasure(show);
+      } else {
+        show();
       }
       this.el.classList.toggle('has-active', !!cur);
       this.toggleCurrent.textContent = cur ? cur.label : '';
-      if (cur && !this.compact) this.reveal(cur.link || cur.group.sep);
 
       if (this.cfg.resume && moved && idx >= 0 && !this.finished) {
         this.memory.at = cur.id;

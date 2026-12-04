@@ -1,4 +1,4 @@
-/*! Wayfin editor button 1.4.2 | Chaotic Fish Design | GPL-2.0-or-later */
+/*! Wayfin editor button 1.4.3 | Chaotic Fish Design | GPL-2.0-or-later */
 // Sets Wayfin's data attributes (label, ignore, heed, level, separator) without typing them,
 // previews the page menu, checks headings and can give headings permanent IDs.
 // Style: the shared CFD editor popup (claude/cfd-editor-popup-style.md), prefix wfp-.
@@ -53,6 +53,7 @@ const EN = {
   KIND_ADDED: 'added item, level %s,',
   INHERITED: 'Inside a skipped block',
   GROUP_ROW: 'Group label for “%s”',
+  GROUP_ROW_IN: 'Group label for “%s”, inside “%s”',
   NO_ISSUES: 'No problems found.',
   ISSUE_EMPTY: 'An empty %s heading.',
   ISSUE_DUPE: 'The ID “%s” is used %s times. Links to it only reach the first one.',
@@ -73,6 +74,7 @@ const t = (k, ...args) => {
 /*=== Wayfin's own rules (kept in step with mod_wayfin's script) ===*/
 const HEADING = /^H[1-6]$/;
 const MENU_LEVELS = 'h1,h2,h3';
+const MAX_GROUP_DEPTH = 3;
 const IGNORE = '.wayfin-ignore, [data-wayfin-ignore]';
 const HEED = '.wayfin-heed, [data-wayfin-heed]';
 const WF_ATTRS = ['data-wayfin-label', 'data-wayfin-ignore', 'data-wayfin-heed', 'data-wayfin-level', 'data-wayfin-separator'];
@@ -190,23 +192,49 @@ const scanPage = (root) => {
     items.push({ el, heed, skipped, inherited, def, rank });
   });
 
-  // Groups: an explicit data-wayfin-separator wins; otherwise a <section> holding 3+ menu items.
+  // Groups: data-wayfin-separator wrappers, nested up to three levels (deeper ones join the
+  // third), win over sections; otherwise a <section> holding 3+ menu items. Same rules as the module.
   const live = items.filter((it) => !it.skipped);
+  const inRoot = (el) => el && el !== root && root.contains(el);
   const bySection = new Map();
+  const started = new Set();
+  const marksOf = (el) => {
+    const marks = [];
+    for (let m = el.closest('[data-wayfin-separator]'); inRoot(m); m = m.parentElement && m.parentElement.closest('[data-wayfin-separator]')) marks.unshift(m);
+    return marks.slice(0, MAX_GROUP_DEPTH);
+  };
+  const byMark = new Map();
   live.forEach((it) => {
-    const marked = it.el.closest('[data-wayfin-separator]');
-    const s = marked && marked !== root ? marked : it.el.closest('section');
-    if (!s || s === root) return;
+    const marks = marksOf(it.el);
+    if (marks.length) {
+      it.groupDepth = marks.length;
+      it.groupStarts = marks.filter((m) => !started.has(m)).map((m) => {
+        started.add(m);
+        return { el: m, depth: marks.indexOf(m), parent: marks[marks.indexOf(m) - 1] || null, def: m.id ? trimEnd(labelFromId(m.id)) : '' };
+      });
+      const inner = marks[marks.length - 1];
+      if (!byMark.has(inner)) byMark.set(inner, []);
+      byMark.get(inner).push(it);
+      return;
+    }
+    const s = it.el.closest('section');
+    if (!inRoot(s)) return;
     if (!bySection.has(s)) bySection.set(s, []);
     bySection.get(s).push(it);
   });
-  bySection.forEach((list, s) => {
-    if (!s.hasAttribute('data-wayfin-separator') && list.length < 3) return;
+  const leadOf = (list) => {
     const top = Math.min(...list.map((it) => it.rank));
-    const lead = list.find((it) => it.rank === top);
-    // A labelled group gets its own separator row; otherwise its top heading becomes the separator.
-    if (s.hasAttribute('data-wayfin-separator') || s.id) list[0].groupStart = { el: s, def: s.id ? trimEnd(labelFromId(s.id)) : '' };
-    else lead.isSep = true;
+    return list.find((it) => it.rank === top);
+  };
+  // A labelled group gets its own separator row; otherwise its top heading becomes the separator.
+  byMark.forEach((list, m) => {
+    if (!m.getAttribute('data-wayfin-separator').trim() && !m.id) leadOf(list).isSep = true;
+  });
+  bySection.forEach((list, s) => {
+    if (list.length < 3) return;
+    list.forEach((it) => { it.groupDepth = 1; });
+    if (s.id) list[0].groupStarts = [{ el: s, depth: 0, parent: null, def: trimEnd(labelFromId(s.id)) }];
+    else leadOf(list).isSep = true;
   });
 
   // Heading check
@@ -619,19 +647,21 @@ class WayfinPopup {
     this.rows = [];
     const minRank = Math.min(...this.scan.items.map((it) => it.rank), 6);
     this.scan.items.forEach((it) => {
-      if (it.groupStart) {
-        const g = it.groupStart;
+      (it.groupStarts || []).forEach((g) => {
         const li = make('li', `${P}-row ${P}-grp`);
-        const input = make('input', 'form-control form-control-sm', { type: 'text', value: g.el.getAttribute('data-wayfin-separator') || '', placeholder: g.def, 'aria-label': t('GROUP_ROW', g.el.getAttribute('data-wayfin-separator') || g.def || t('SEC_GROUP')) });
+        li.style.paddingLeft = `${g.depth * 1.1}rem`;
+        const name = g.el.getAttribute('data-wayfin-separator') || g.def || t('SEC_GROUP');
+        const outer = g.parent ? (g.parent.getAttribute('data-wayfin-separator') || t('SEC_GROUP')) : '';
+        const input = make('input', 'form-control form-control-sm', { type: 'text', value: g.el.getAttribute('data-wayfin-separator') || '', placeholder: g.def, 'aria-label': outer ? t('GROUP_ROW_IN', name, outer) : t('GROUP_ROW', name) });
         const badges = make('span', `${P}-badges`, { 'aria-hidden': 'true' });
         badges.append(make('span', `${P}-lvl ${P}-lvl--grp`, null, t('BADGE_GROUP')));
         li.append(badges, input);
         this.menuList.append(li);
         this.rows.push({ kind: 'group', el: g.el, input, li, orig: input.value });
         input.addEventListener('input', () => this.refresh());
-      }
+      });
       const li = make('li', `${P}-row${it.skipped ? ' is-skipped' : ''}`);
-      li.style.paddingLeft = `${(it.rank - minRank) * 1.1}rem`;
+      li.style.paddingLeft = `${Math.max(it.rank - minRank, (it.groupDepth || 1) - 1) * 1.1}rem`;
       const current = menuText(it.el);
       let kind = t('KIND_HEADING', it.rank);
       if (it.heed) kind = t('KIND_ADDED', it.rank);

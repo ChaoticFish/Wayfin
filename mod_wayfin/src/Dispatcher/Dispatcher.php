@@ -26,10 +26,20 @@ class Dispatcher extends AbstractModuleDispatcher
             return \in_array($value, $allowed, true) ? $value : $default;
         };
 
-        $text = static function (string $value, string $key): string {
+        // Wording: the chosen style's text, unless the box has its own. A line that drops
+        // a %s Wayfin needs (a key, a number, a section name) falls back to the style's text.
+        $plain = (string) $params->get('wording', 'playful') === 'plain';
+        $text  = static function (string $value, string $key, int $need = 0) use ($plain): string {
+            $default = Text::_($key);
+
+            if ($plain) {
+                $plainKey = str_replace('MOD_WAYFIN_', 'MOD_WAYFIN_PLAIN_', $key);
+                $default  = Text::_($plainKey) !== $plainKey ? Text::_($plainKey) : $default;
+            }
+
             $value = trim($value);
 
-            return $value !== '' ? $value : Text::_($key);
+            return $value !== '' && substr_count($value, '%s') >= $need ? $value : $default;
         };
 
         $int = static function ($value, int $min, int $max, int $default): int {
@@ -110,24 +120,24 @@ class Dispatcher extends AbstractModuleDispatcher
             'breakpoint'     => $int($params->get('breakpoint', 992), 0, 3000, 992),
             'i18n'           => [
                 'nav'       => $text((string) $params->get('nav_label', ''), 'MOD_WAYFIN_NAV_LABEL'),
-                'copy'      => Text::_('MOD_WAYFIN_COPY_ARIA'),
                 'toast'     => $text((string) $params->get('toast_text', ''), 'MOD_WAYFIN_TOAST'),
-                'toastFail' => Text::_('MOD_WAYFIN_TOAST_FAIL'),
+                'toastFail' => $text((string) $params->get('text_toast_fail', ''), 'MOD_WAYFIN_TOAST_FAIL'),
                 'surface'   => $text((string) $params->get('back_top_label', ''), 'MOD_WAYFIN_SURFACE'),
-                'hint'      => Text::_('MOD_WAYFIN_HINT'),
-                'timeLeft'  => Text::_('MOD_WAYFIN_TIME_LEFT'),
-                'timeLess'  => Text::_('MOD_WAYFIN_TIME_LESS'),
+                'hint'      => $text((string) $params->get('text_hint', ''), 'MOD_WAYFIN_HINT', 2),
+                'timeLeft'  => $text((string) $params->get('text_time_left', ''), 'MOD_WAYFIN_TIME_LEFT', 1),
+                'timeLess'  => $text((string) $params->get('text_time_less', ''), 'MOD_WAYFIN_TIME_LESS'),
                 'timeDone'  => $text((string) $params->get('time_done', ''), 'MOD_WAYFIN_TIME_DONE'),
-                'welcome'   => Text::_('MOD_WAYFIN_WELCOME'),
-                'resume'    => Text::_('MOD_WAYFIN_RESUME'),
-                'dismiss'   => Text::_('MOD_WAYFIN_DISMISS'),
-                'read'      => Text::_('MOD_WAYFIN_READ'),
+                'welcome'   => $text((string) $params->get('text_welcome', ''), 'MOD_WAYFIN_WELCOME', 1),
+                'resume'    => $text((string) $params->get('text_resume', ''), 'MOD_WAYFIN_RESUME'),
+                'dismiss'   => $text((string) $params->get('text_dismiss', ''), 'MOD_WAYFIN_DISMISS'),
+                'read'      => $text((string) $params->get('text_read', ''), 'MOD_WAYFIN_READ'),
+                'quit'      => $text((string) $params->get('text_quit', ''), 'MOD_WAYFIN_QUIT'),
+                'quitLabel' => $text((string) $params->get('text_quit_aria', ''), 'MOD_WAYFIN_QUIT_ARIA'),
+                'quitDone'  => $text((string) $params->get('text_quit_done', ''), 'MOD_WAYFIN_QUIT_DONE'),
+                'minimize'  => $text((string) $params->get('text_minimize', ''), 'MOD_WAYFIN_MINIMIZE'),
+                'restore'   => $text((string) $params->get('text_restore', ''), 'MOD_WAYFIN_RESTORE'),
+                'copy'      => $text((string) $params->get('text_copy', ''), 'MOD_WAYFIN_COPY_ARIA', 1),
                 'wrasseIn'  => Text::_('MOD_WAYFIN_WRASSE_IN'),
-                'quit'      => Text::_('MOD_WAYFIN_QUIT'),
-                'quitLabel' => Text::_('MOD_WAYFIN_QUIT_ARIA'),
-                'quitDone'  => Text::_('MOD_WAYFIN_QUIT_DONE'),
-                'minimize'  => Text::_('MOD_WAYFIN_MINIMIZE'),
-                'restore'   => Text::_('MOD_WAYFIN_RESTORE'),
                 'wrasseOut' => Text::_('MOD_WAYFIN_WRASSE_OUT'),
             ],
         ];

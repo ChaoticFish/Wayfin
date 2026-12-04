@@ -6,7 +6,7 @@
 	<copyright>(C) 2026 Chaotic Fish Design</copyright>
 	<license>GNU General Public License version 2 or later; see LICENSE.txt</license>
 	<authorUrl>https://chaoticfishdesign.com</authorUrl>
-	<version>1.4.2</version>
+	<version>1.4.3</version>
 	<description>MOD_WAYFIN_XML_DESCRIPTION</description>
 	<namespace path="src">ChaoticFishDesign\Module\Wayfin</namespace>
 
@@ -59,7 +59,6 @@
 					<option value="0">JNO</option>
 					<option value="1">JYES</option>
 				</field>
-				<field name="nav_label" type="text" default="" label="MOD_WAYFIN_NAV_LABEL_LABEL" description="MOD_WAYFIN_NAV_LABEL_DESC" hint="MOD_WAYFIN_NAV_LABEL" filter="string"/>
 			</fieldset>
 
 			<fieldset name="layout_opts" label="MOD_WAYFIN_FIELDSET_LAYOUT">
@@ -155,18 +154,15 @@
 					<option value="0">JNO</option>
 					<option value="1">JYES</option>
 				</field>
-				<field name="toast_text" type="text" default="" showon="copy_link:1" label="MOD_WAYFIN_TOAST_LABEL" hint="MOD_WAYFIN_TOAST" filter="string"/>
 				<field name="time_left" type="radio" layout="joomla.form.field.radio.switcher" default="1" filter="integer" label="MOD_WAYFIN_TIMELEFT_LABEL" description="MOD_WAYFIN_TIMELEFT_DESC">
 					<option value="0">JNO</option>
 					<option value="1">JYES</option>
 				</field>
 				<field name="wpm" type="number" default="230" min="60" max="1000" filter="integer" showon="time_left:1" label="MOD_WAYFIN_WPM_LABEL" description="MOD_WAYFIN_WPM_DESC"/>
-				<field name="time_done" type="text" default="" showon="time_left:1" label="MOD_WAYFIN_TIMEDONE_LABEL" hint="MOD_WAYFIN_TIME_DONE" filter="string"/>
 				<field name="back_top" type="radio" layout="joomla.form.field.radio.switcher" default="1" filter="integer" label="MOD_WAYFIN_BACKTOP_LABEL" description="MOD_WAYFIN_BACKTOP_DESC">
 					<option value="0">JNO</option>
 					<option value="1">JYES</option>
 				</field>
-				<field name="back_top_label" type="text" default="" showon="back_top:1" label="MOD_WAYFIN_BACKTOP_TEXT_LABEL" hint="MOD_WAYFIN_SURFACE" filter="string"/>
 				<field name="keys" type="radio" layout="joomla.form.field.radio.switcher" default="1" filter="integer" label="MOD_WAYFIN_KEYS_LABEL" description="MOD_WAYFIN_KEYS_DESC">
 					<option value="0">JNO</option>
 					<option value="1">JYES</option>
@@ -199,6 +195,31 @@
 					<option value="1">JYES</option>
 				</field>
 				<field name="memory_days" type="number" default="30" min="1" max="365" filter="integer" label="MOD_WAYFIN_MEMORY_DAYS_LABEL" description="MOD_WAYFIN_MEMORY_DAYS_DESC"/>
+			</fieldset>
+
+			<fieldset name="wording" label="MOD_WAYFIN_FIELDSET_WORDING" description="MOD_WAYFIN_FIELDSET_WORDING_DESC">
+				<field name="wording" type="list" default="playful" label="MOD_WAYFIN_WORDING_LABEL" description="MOD_WAYFIN_WORDING_DESC" validate="options">
+					<option value="playful">MOD_WAYFIN_WORDING_PLAYFUL</option>
+					<option value="plain">MOD_WAYFIN_WORDING_PLAIN</option>
+				</field>
+				<field name="nav_label" type="text" default="" label="MOD_WAYFIN_NAV_LABEL_LABEL" description="MOD_WAYFIN_NAV_LABEL_DESC" filter="string"/>
+				<field name="toast_text" type="text" default="" label="MOD_WAYFIN_TOAST_LABEL" description="MOD_WAYFIN_TOAST_FIELD_DESC" filter="string"/>
+				<field name="text_toast_fail" type="text" default="" label="MOD_WAYFIN_TOAST_FAIL_FIELD_LABEL" description="MOD_WAYFIN_TOAST_FAIL_FIELD_DESC" filter="string"/>
+				<field name="back_top_label" type="text" default="" label="MOD_WAYFIN_BACKTOP_TEXT_LABEL" description="MOD_WAYFIN_SURFACE_FIELD_DESC" filter="string"/>
+				<field name="text_hint" type="text" default="" label="MOD_WAYFIN_HINT_FIELD_LABEL" description="MOD_WAYFIN_HINT_FIELD_DESC" filter="string"/>
+				<field name="text_time_left" type="text" default="" label="MOD_WAYFIN_TIME_LEFT_FIELD_LABEL" description="MOD_WAYFIN_TIME_LEFT_FIELD_DESC" filter="string"/>
+				<field name="text_time_less" type="text" default="" label="MOD_WAYFIN_TIME_LESS_FIELD_LABEL" description="MOD_WAYFIN_TIME_LESS_FIELD_DESC" filter="string"/>
+				<field name="time_done" type="text" default="" label="MOD_WAYFIN_TIMEDONE_LABEL" description="MOD_WAYFIN_TIME_DONE_FIELD_DESC" filter="string"/>
+				<field name="text_welcome" type="text" default="" label="MOD_WAYFIN_WELCOME_FIELD_LABEL" description="MOD_WAYFIN_WELCOME_FIELD_DESC" filter="string"/>
+				<field name="text_resume" type="text" default="" label="MOD_WAYFIN_RESUME_FIELD_LABEL" description="MOD_WAYFIN_RESUME_FIELD_DESC" filter="string"/>
+				<field name="text_dismiss" type="text" default="" label="MOD_WAYFIN_DISMISS_FIELD_LABEL" description="MOD_WAYFIN_DISMISS_FIELD_DESC" filter="string"/>
+				<field name="text_read" type="text" default="" label="MOD_WAYFIN_READ_FIELD_LABEL" description="MOD_WAYFIN_READ_FIELD_DESC" filter="string"/>
+				<field name="text_quit" type="text" default="" label="MOD_WAYFIN_QUIT_FIELD_LABEL" description="MOD_WAYFIN_QUIT_FIELD_DESC" filter="string"/>
+				<field name="text_quit_aria" type="text" default="" label="MOD_WAYFIN_QUIT_ARIA_FIELD_LABEL" description="MOD_WAYFIN_QUIT_ARIA_FIELD_DESC" filter="string"/>
+				<field name="text_quit_done" type="text" default="" label="MOD_WAYFIN_QUIT_DONE_FIELD_LABEL" description="MOD_WAYFIN_QUIT_DONE_FIELD_DESC" filter="string"/>
+				<field name="text_minimize" type="text" default="" label="MOD_WAYFIN_MINIMIZE_FIELD_LABEL" description="MOD_WAYFIN_MINIMIZE_FIELD_DESC" filter="string"/>
+				<field name="text_restore" type="text" default="" label="MOD_WAYFIN_RESTORE_FIELD_LABEL" description="MOD_WAYFIN_RESTORE_FIELD_DESC" filter="string"/>
+				<field name="text_copy" type="text" default="" label="MOD_WAYFIN_COPY_ARIA_FIELD_LABEL" description="MOD_WAYFIN_COPY_ARIA_FIELD_DESC" filter="string"/>
 			</fieldset>
 
 			<fieldset name="mobile" label="MOD_WAYFIN_FIELDSET_MOBILE">

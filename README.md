@@ -4,7 +4,7 @@ A sticky "on this page" menu for Joomla, by **Chaotic Fish Design**.
 
 Wayfin reads the page's headings, builds a menu from them, highlights where the visitor is, and sends a small orange fish swimming along the rail to keep them company. An editor button sets what goes in the menu without typing attributes.
 
-- **Version:** 1.4.2
+- **Version:** 1.4.3
 - **Requires:** Joomla 5 and 6, PHP 8.2+
 - **Package:** `pkg_wayfin`, holding the site module `mod_wayfin` and the editor button `plg_editors-xtd_wayfin`
 - **Updates:** through Joomla's own updater, from the Chaotic Fish Design update server
@@ -16,7 +16,7 @@ Wayfin reads the page's headings, builds a menu from them, highlights where the 
 
 ## Install
 
-1. Install `pkg_wayfin-1.4.2.zip` from **System → Install → Extensions**. It installs the module and the editor button, and switches the button on. Sites with the 1.3.x module just install the package over it: settings and module positions stay. The installer first checks the zip is complete and unchanged; if a file is missing or altered it installs nothing and names the file.
+1. Install `pkg_wayfin-1.4.3.zip` from **System → Install → Extensions**. It installs the module and the editor button, and switches the button on. Sites with the 1.3.x module just install the package over it: settings and module positions stay. The installer first checks the zip is complete and unchanged; if a file is missing or altered it installs nothing and names the file.
 2. **Content → Site Modules → New → Wayfin**.
 3. Pick a module position beside your content (e.g. a right sidebar) and assign it to the pages you want.
 4. Check the **Advanced** tab (see *Making sticky actually stick* below).
@@ -50,6 +50,18 @@ To host it, upload the source's `mod_wayfin/demo/` and `mod_wayfin/media/` folde
      </div>
      ```
    - To keep a module's headings out of the menu entirely, use `data-wayfin-ignore` on its wrapper instead.
+   - **Groups nest, up to three levels.** A `data-wayfin-separator` inside another becomes a sub-group at its own place in the parent, with its label indented:
+     ```
+     TEST BENCH
+     T3 Wayfin
+       Default listing
+       Second default
+       GROUP TEST            ← sub-group label, indented
+       Group inside one
+       Group inside two
+       Tab item one          ← back in Test bench, after a divider
+     ```
+     A separator nested deeper than three joins the third level. Only `data-wayfin-separator` nests; a plain `<section>` inside a labelled wrapper doesn't make a group of its own (that's what lets the wrapper label module output). Items in a sub-group are indented at least as far as its label.
 6. **Heed: extra menu items that aren't headings.** Anything matching *Heed* (default `.wayfin-heed, [data-wayfin-heed]`) joins the menu in page order:
    ```html
    <div id="unfolder-demo" class="cf-demo" data-wayfin-ignore data-wayfin-heed="See it unfold">
@@ -62,7 +74,7 @@ To host it, upload the source's `mod_wayfin/demo/` and `mod_wayfin/media/` folde
    - Heed items get no copy-link hook unless they're headings. An ID is generated from the menu text if missing.
    - Heed also works on headings Wayfin wouldn't normally scan, e.g. a single `h4`.
    - Every separator is a link to its group's first heading.
-   - **Fold Groups** (default on): only the group you're reading in shows its items; the rest fold up to their separator. Folded items are hidden from keyboard and screen readers until their group opens.
+   - **Fold Groups** (default on): only the group you're reading in shows its items; the rest fold up to their separator. With nested groups, the group you're in and every group around it stay open. Folded items are hidden from keyboard and screen readers until their group opens, and their swimmer stop is the label of the folded group, so the swimmer and the progress line never run below the visible menu.
 
 ---
 
@@ -134,8 +146,7 @@ Visitors with **reduced motion** turned on get: no slide (opacity only), instant
 | Ping Sound | Yes | A soft sonar blip with a short echo, played with the rings. Synthesized with Web Audio (no audio file). Browsers only allow sound after a click or keypress, so it never plays by itself. *Ping Volume* 0–100 (default 40). |
 | Reading Progress | Yes | The rail fills like a water level between items; the active item gets an underline showing progress through its own section. With this off, the fish snaps from item to item instead of gliding. |
 | Copy-Link Hooks | Yes | A hook button appears on heading hover (always faintly visible on touch screens). Copies `page-url#id` and shows a toast. |
-| Copied Message | "Hooked! Link copied." | |
-| Minutes Left | Yes | Line under the menu: "~3 min left", "Under a minute left", then "You've reached the shallows." at the end (that last message is editable). Counted from the words below the reader's position at *Reading Speed* (230 wpm default). Skips scripts, ignored areas and closed `<details>`, and recounts when a `<details>` opens or closes. |
+| Minutes Left | Yes | Line under the menu: "~3 min left", "Under a minute left", then "You've reached the shallows." at the end (all three can be reworded on the **Wording** tab). Counted from the words below the reader's position at *Reading Speed* (230 wpm default). Skips scripts, ignored areas and closed `<details>`, and recounts when a `<details>` opens or closes. |
 | Back to Top | Yes | "Surface" button at the end of the menu. |
 | Keyboard Shortcuts | Yes | `]` next heading, `[` previous. `[` mid-section goes to the start of the current section first; `[` before the first heading surfaces to the top. Ignored while typing in a form field or with Ctrl/Alt/Cmd held. |
 | Show Shortcut Hint | Yes | Hidden automatically on touch screens and the mobile bar. |
@@ -152,6 +163,36 @@ Everything here lives only in the visitor's own browser (`localStorage`, one ent
 | Remember Read Markers | Yes | Keep markers between visits; off = this visit only. |
 | Quit School Button | Yes | Once a section has been read, a *Quit school* link appears beside *Surface*. It wipes that visitor's read markers, school and saved place for the page, live, with a "School's out. Fresh start." toast. |
 | Forget After (days) | 30 | Older saved data is ignored. |
+
+### Wording
+
+Every piece of text Wayfin shows or reads out, on its own tab.
+
+- **Wording Style:** *Playful* (default) keeps the fishy jokes; *Plain* swaps them for straightforward wording. Only words change; switch off the swimmer, bubbles and the rest under **Extras**.
+- Below it, one box per line. Empty means "use the style's text"; anything typed wins. Each box's help shows both styles' text.
+- A `%s` marks where Wayfin puts a key, a number or a section name. A line that drops a `%s` it needs is ignored and the style's text is used, so a typo can't break the menu.
+- *Menu Name*, *Copied Message*, *Back to Top Button* and *Finished Message* moved here from the Labels & Separators and Extras tabs. Their values carry over.
+
+| Line | Playful | Plain |
+|---|---|---|
+| Menu Name | On this page | On this page |
+| Copied Message | Hooked! Link copied. | Link copied. |
+| Copy Failed Message | That one got away. Couldn't copy the link. | Couldn't copy the link. |
+| Back to Top Button | Surface | Back to top |
+| Shortcut Hint | Press %s or %s to swim between sections | Press %s or %s to move between sections |
+| Minutes Left | ~%s min left | About %s min left |
+| Under a Minute | Under a minute left | Less than a minute left |
+| Finished Message | You've reached the shallows. | End of page. |
+| Welcome Back | Welcome back! You were at %s. | Welcome back. You were reading %s. |
+| Welcome Back Button | Swim back | Go there |
+| Dismiss Button (spoken) | Dismiss | Dismiss |
+| Read Marker (spoken) | (read) | (read) |
+| Quit School Button | Quit school | Reset progress |
+| Quit School, Spoken | Quit school: forget the sections you've read and your place on this page | Reset progress: forget the sections you've read and your place on this page |
+| Quit School Message | School's out. Fresh start. | Progress reset. |
+| Minimize Button (spoken) | Minimize menu | Minimize menu |
+| Restore Tab (spoken) | Show the menu | Show the menu |
+| Copy-Link Hook (spoken) | Copy link to %s | Copy link to %s |
 
 ### Mobile
 
@@ -278,6 +319,27 @@ python3 build.py
 
 ---
 
+## Test checklist (1.4.3)
+
+Nested groups (the Pufferfish page's test bench is a good test)
+- [ ] "Group test" shows inside "Test bench", between *Second default* and *Tab item one*, with its label indented.
+- [ ] Reading inside Group test: both Test bench and Group test are open; on *Tab item one*, Group test folds and Test bench stays open; past the test bench, both fold.
+- [ ] `]` and `[` go through the items in page order; clicking the Group test label jumps to *Group inside one*.
+- [ ] Three levels deep (a separator inside a separator inside a separator) nests; a fourth joins the third.
+
+Scrolling
+- [ ] On a page with a long group (30+ items) and Fixed placement, scroll past the group: the panel never shows empty space, and the current item stays in view.
+- [ ] The swimmer and the progress line never run below the last visible menu item.
+
+Wording
+- [ ] **Wording** tab: switch to *Plain*. Back to top, Go there, Reset progress, End of page. appear on the site.
+- [ ] Type your own *Back to Top Button* text: it wins over the style.
+- [ ] Type a *Welcome Back* without `%s`: the style's text is used instead.
+- [ ] An existing module's *Menu Name*, *Copied Message*, *Back to Top* and *Finished Message* values still show after updating.
+
+Editor button
+- [ ] Whole page view on the Pufferfish article: Group test's row sits under T3 Wayfin, indented, and a screen reader hears "Group label for “Group test”, inside “Test bench”".
+
 ## Test checklist (1.4.2)
 
 - [ ] Install `pkg_wayfin-1.4.2.zip` over 1.4.1: installs, both extensions show 1.4.2.
@@ -319,6 +381,14 @@ Editor button
 ---
 
 ## Changelog
+
+### 1.4.3
+- **Nested groups:** a `data-wayfin-separator` inside another now shows at its own place in the parent group, indented, up to three levels deep. Before, it was listed after everything else in the parent, and the items after it looked like part of it.
+- With nested groups, the group you're reading and every group around it stay open, and `[` `]`, the swimmer and the highlight all follow page order.
+- Fix: on long menus, scrolling past a big group could leave the panel showing empty space, with the swimmer below the menu. Folded items no longer take up room, and the panel scrolls to the current item once a group has finished folding.
+- **Wording tab:** a *Playful* or *Plain* wording style, and a box for every line Wayfin shows or reads out. Four existing text settings moved there; their values carry over.
+- Editor button: the Whole page view shows nested groups the same way.
+- Demo: a Wording choice and a **No sparkle** preset in *Tune the tank*.
 
 ### 1.4.2
 - **Install check:** the installer compares every file in the zip with the list written at build time. A missing or changed file stops the install, and the message names it.

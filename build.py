@@ -167,7 +167,7 @@ def build_zips(version):
     with zipfile.ZipFile(src, 'w', zipfile.ZIP_DEFLATED) as z:
         for p in sorted(ROOT.rglob('*')):
             rel = p.relative_to(ROOT)
-            if p.is_dir() or rel.parts[0] in ('dist', 'node_modules', '__pycache__', '.git', '.gitignore', 'docs'):
+            if p.is_dir() or rel.parts[0] in ('dist', 'node_modules', '__pycache__', '.git', '.gitignore'):
                 continue
             z.write(p, f'wayfin/{rel.as_posix()}')
     return pkg, src

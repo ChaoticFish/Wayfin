@@ -29,7 +29,7 @@ final class Wayfin extends CMSPlugin implements SubscriberInterface
         'ELEMENT', 'MODE', 'MODE_AUTO', 'MODE_SKIP', 'MODE_HEED', 'MODE_HEEDSKIP', 'HINT_HEADING', 'HINT_BLOCK',
         'MENU_TEXT', 'MENU_TEXT_HINT', 'HEED_NEEDS_TEXT', 'LEVEL', 'LEVEL_N', 'GROUP_LABEL', 'GROUP_HINT',
         'CODE_TARGET', 'CODE_WRAP', 'CODE_NONE', 'PREVIEW', 'RESET', 'CANCEL', 'APPLY', 'PAGE_HINT', 'PAGE_EMPTY',
-        'SKIP', 'SKIP_ITEM', 'RENAME_ITEM', 'INHERITED', 'GROUP_ROW', 'NO_ISSUES', 'ISSUE_EMPTY', 'ISSUE_DUPE',
+        'SKIP', 'SKIP_ITEM', 'RENAME_ITEM', 'INHERITED', 'GROUP_ROW', 'GROUP_ROW_IN', 'NO_ISSUES', 'ISSUE_EMPTY', 'ISSUE_DUPE',
         'ISSUE_JUMP', 'ISSUE_H1', 'FIX_IDS', 'FIX_IDS_HINT', 'FIX_IDS_NONE', 'CODE_MISMATCH', 'BADGE_GROUP',
         'BADGE_ADDED', 'KEY_GROUP', 'KEY_ADDED', 'KEY_LEVEL', 'KIND_HEADING', 'KIND_SEP', 'KIND_ADDED',
     ];
@@ -58,7 +58,7 @@ final class Wayfin extends CMSPlugin implements SubscriberInterface
             $wa->registerScript(
                 'editor-button.' . $this->_name,
                 'plg_editors-xtd_wayfin/wayfin-button.min.js',
-                ['version' => '1.4.2'],
+                ['version' => '1.4.3'],
                 ['type' => 'module'],
                 ['editors', 'joomla.dialog']
             );
